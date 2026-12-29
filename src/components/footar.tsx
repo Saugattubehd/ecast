@@ -161,7 +161,7 @@ const Footer = () => {
                 { href: "/projects", label: "Projects" },
                 { href: "/blogs", label: "Blogs" },
                 { href: "/gallery", label: "Gallery" },
-                { href: "/lag", label: "Lag" },
+                { href: "/lag", label: "LAG" },
               ].map((link) => (
                 <Link
                   key={link.href}
