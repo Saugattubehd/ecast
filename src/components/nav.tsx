@@ -12,13 +12,18 @@ import {
   StarIcon,
   PhotoIcon,
   CodeBracketIcon,
+  InformationCircleIcon,
+  UsersIcon,
+  EnvelopeIcon,
+  BeakerIcon,
+  NewspaperIcon,
+  ArchiveBoxIcon,
 } from "@heroicons/react/24/outline";
 
 const NavBar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
-  const [communityOpen, setCommunityOpen] = useState(false);
-  const [resourcesOpen, setResourcesOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [me, setMe] = useState<any>(null);
   const router = useRouter();
 
@@ -45,18 +50,19 @@ const NavBar: React.FC = () => {
       if (!target.closest(".user-dropdown-container")) {
         setUserOpen(false);
       }
-      if (!target.closest(".community-dropdown-container")) {
-        setCommunityOpen(false);
-      }
-      if (!target.closest(".resources-dropdown-container")) {
-        setResourcesOpen(false);
+      if (!target.closest(".nav-dropdown-container")) {
+        setOpenMenu(null);
       }
     };
-    if (userOpen || communityOpen || resourcesOpen) {
+    if (userOpen || openMenu) {
       document.addEventListener("click", handleClickOutside);
       return () => document.removeEventListener("click", handleClickOutside);
     }
-  }, [userOpen, communityOpen, resourcesOpen]);
+  }, [userOpen, openMenu]);
+
+  React.useEffect(() => {
+    setOpenMenu(null);
+  }, [router.pathname]);
 
   const logout = () => {
     localStorage.removeItem("access");
@@ -126,26 +132,18 @@ const NavBar: React.FC = () => {
 
         {/* Desktop Menu - All Options Visible & Right Aligned */}
         <div className="hidden lg:flex items-center text-white gap-1 ml-auto">
-          <Navlink to="/" onClick={closeMenu} currentRoute={router.pathname}>
-            Home
-          </Navlink>
-          <Navlink
-            to="/about"
-            onClick={closeMenu}
+          <NavDropdown
+            id="about"
+            label="About"
+            openMenu={openMenu}
+            setOpenMenu={setOpenMenu}
             currentRoute={router.pathname}
-          >
-            About
-          </Navlink>
-
-          <Navlink
-            to="/committee"
-            onClick={closeMenu}
-            currentRoute={router.pathname}
-          >
-            Committee
-          </Navlink>
-
-          {/* All Other Links - Visible */}
+            items={[
+              { href: "/about", label: "About Us", icon: InformationCircleIcon },
+              { href: "/committee", label: "Committee", icon: UsersIcon },
+              { href: "/contact-us", label: "Contact", icon: EnvelopeIcon },
+            ]}
+          />
           <Navlink
             to="/ourevents"
             onClick={closeMenu}
@@ -160,143 +158,31 @@ const NavBar: React.FC = () => {
           >
             Notices
           </Navlink>
-          <Navlink
-            to="/research"
-            onClick={closeMenu}
+          <NavDropdown
+            id="resources"
+            label="Resources"
+            openMenu={openMenu}
+            setOpenMenu={setOpenMenu}
             currentRoute={router.pathname}
-          >
-            Research
-          </Navlink>
-
-          {/* Resources Dropdown */}
-
-          <Navlink
-            to="/blogs"
-            onClick={closeMenu}
+            items={[
+              { href: "/research", label: "Research", icon: BeakerIcon },
+              { href: "/projects", label: "Projects", icon: CodeBracketIcon },
+              { href: "/blogs", label: "Blogs", icon: NewspaperIcon },
+              { href: "/gallery", label: "Gallery", icon: PhotoIcon },
+              { href: "/lag", label: "Lag", icon: ArchiveBoxIcon },
+            ]}
+          />
+          <NavDropdown
+            id="community"
+            label="Community"
+            openMenu={openMenu}
+            setOpenMenu={setOpenMenu}
             currentRoute={router.pathname}
-          >
-            Blogs
-          </Navlink>
-          <Navlink
-            to="/contact-us"
-            onClick={closeMenu}
-            currentRoute={router.pathname}
-          >
-            Contact
-          </Navlink>
-          <div className="relative resources-dropdown-container">
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setResourcesOpen(!resourcesOpen);
-                setCommunityOpen(false);
-              }}
-              className={`px-3 py-2 font-semibold text-sm uppercase tracking-wide transition-all duration-300 flex items-center gap-1.5 rounded-lg ${
-                router.pathname.includes("/gallery") ||
-                router.pathname.includes("/projects")
-                  ? "text-blue-400 bg-blue-500/10"
-                  : "text-white hover:text-blue-400 hover:bg-white/5"
-              }`}
-            >
-              Resources
-              <ChevronDownIcon
-                className={`w-4 h-4 transition-transform duration-300 ${
-                  resourcesOpen ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-
-            {resourcesOpen && (
-              <div className="absolute top-full left-0 mt-3 w-56 bg-slate-800/95 backdrop-blur-xl border border-white/20 rounded-xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
-                <div className="p-1.5">
-                  <Link
-                    href="/projects"
-                    onClick={() => {
-                      setResourcesOpen(false);
-                      closeMenu();
-                    }}
-                    className="group flex items-center gap-3 px-4 py-3 text-sm text-gray-300 hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-blue-600/10 hover:text-blue-400 transition-all rounded-lg"
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center group-hover:bg-blue-500/20 transition-colors">
-                      <CodeBracketIcon className="w-5 h-5" />
-                    </div>
-                    <span className="font-medium">Projects</span>
-                  </Link>
-                  <Link
-                    href="/gallery"
-                    onClick={() => {
-                      setResourcesOpen(false);
-                      closeMenu();
-                    }}
-                    className="group flex items-center gap-3 px-4 py-3 text-sm text-gray-300 hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-blue-600/10 hover:text-blue-400 transition-all rounded-lg"
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center group-hover:bg-blue-500/20 transition-colors">
-                      <PhotoIcon className="w-5 h-5" />
-                    </div>
-                    <span className="font-medium">Gallery</span>
-                  </Link>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Community Dropdown */}
-          <div className="relative community-dropdown-container">
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setCommunityOpen(!communityOpen);
-                setResourcesOpen(false);
-              }}
-              className={`px-3 py-2 font-semibold text-sm uppercase tracking-wide transition-all duration-300 flex items-center gap-1.5 rounded-lg ${
-                router.pathname.includes("/alumni") ||
-                router.pathname.includes("/ambassadors")
-                  ? "text-blue-400 bg-blue-500/10"
-                  : "text-white hover:text-blue-400 hover:bg-white/5"
-              }`}
-            >
-              Community
-              <ChevronDownIcon
-                className={`w-4 h-4 transition-transform duration-300 ${
-                  communityOpen ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-
-            {communityOpen && (
-              <div className="absolute top-full left-0 mt-3 w-56 bg-slate-800/95 backdrop-blur-xl border border-white/20 rounded-xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
-                <div className="p-1.5">
-                  <Link
-                    href="/alumni"
-                    onClick={() => {
-                      setCommunityOpen(false);
-                      closeMenu();
-                    }}
-                    className="group flex items-center gap-3 px-4 py-3 text-sm text-gray-300 hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-blue-600/10 hover:text-blue-400 transition-all rounded-lg"
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center group-hover:bg-blue-500/20 transition-colors">
-                      <AcademicCapIcon className="w-5 h-5" />
-                    </div>
-                    <span className="font-medium">Alumni</span>
-                  </Link>
-                  <Link
-                    href="/ambassadors"
-                    onClick={() => {
-                      setCommunityOpen(false);
-                      closeMenu();
-                    }}
-                    className="group flex items-center gap-3 px-4 py-3 text-sm text-gray-300 hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-blue-600/10 hover:text-blue-400 transition-all rounded-lg"
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center group-hover:bg-blue-500/20 transition-colors">
-                      <StarIcon className="w-5 h-5" />
-                    </div>
-                    <span className="font-medium">Ambassadors</span>
-                  </Link>
-                </div>
-              </div>
-            )}
-          </div>
-
+            items={[
+              { href: "/alumni", label: "Alumni", icon: AcademicCapIcon },
+              { href: "/ambassadors", label: "Ambassadors", icon: StarIcon },
+            ]}
+          />
           <div className="relative ml-3 user-dropdown-container">
             {me ? (
               <>
@@ -452,7 +338,9 @@ const NavBar: React.FC = () => {
           onClick={handleMenuToggle}
         >
           <svg
-            className="h-7 w-7"
+            className={`h-7 w-7 transition-transform duration-300 ease-out ${
+              isMenuOpen ? "rotate-90" : "rotate-0"
+            }`}
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"
             fill="none"
@@ -477,111 +365,53 @@ const NavBar: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Menu */}
-      {isMenuOpen && (
-        <div className="lg:hidden fixed top-20 text-left text-white backdrop-blur bg-[#000000dd] w-full min-h-screen p-6 overflow-y-auto">
+      {/* Mobile Menu (always mounted so open/close can animate) */}
+      <div
+        aria-hidden={!isMenuOpen}
+        className={`lg:hidden fixed top-20 left-0 text-left text-white backdrop-blur-xl bg-slate-950/90 w-full h-[calc(100vh-5rem)] p-6 overflow-y-auto transition-all duration-300 ease-out ${
+          isMenuOpen
+            ? "opacity-100 translate-y-0 visible"
+            : "opacity-0 -translate-y-4 invisible pointer-events-none"
+        }`}
+      >
           <div className="space-y-1 max-w-md mx-auto">
+            <Reveal open={isMenuOpen} index={0}>
             <MobileNavLink
-              to="/"
+              to="/ourevents"
               onClick={closeMenu}
               currentRoute={router.pathname}
             >
-              Home
+              Events
             </MobileNavLink>
+            </Reveal>
+            <Reveal open={isMenuOpen} index={1}>
             <MobileNavLink
-              to="/about"
+              to="/notices"
               onClick={closeMenu}
               currentRoute={router.pathname}
             >
-              About Us
+              Notices
             </MobileNavLink>
-
-            {/* Community Section */}
-            <div className="py-2">
-              <div className="text-xs uppercase tracking-wider text-blue-400 font-bold mb-2 px-4">
-                Community
-              </div>
-              <MobileNavLink
-                to="/committee"
-                onClick={closeMenu}
-                currentRoute={router.pathname}
-              >
-                Committee
-              </MobileNavLink>
-              <MobileNavLink
-                to="/alumni"
-                onClick={closeMenu}
-                currentRoute={router.pathname}
-              >
-                Alumni
-              </MobileNavLink>
-              <MobileNavLink
-                to="/ambassadors"
-                onClick={closeMenu}
-                currentRoute={router.pathname}
-              >
-                Ambassadors
-              </MobileNavLink>
-            </div>
-
-            {/* Resources Section */}
-            <div className="py-2">
-              <div className="text-xs uppercase tracking-wider text-blue-400 font-bold mb-2 px-4">
-                Resources
-              </div>
-              <MobileNavLink
-                to="/ourevents"
-                onClick={closeMenu}
-                currentRoute={router.pathname}
-              >
-                Events
-              </MobileNavLink>
-              <MobileNavLink
-                to="/notices"
-                onClick={closeMenu}
-                currentRoute={router.pathname}
-              >
-                Notices
-              </MobileNavLink>
-              <MobileNavLink
-                to="/research"
-                onClick={closeMenu}
-                currentRoute={router.pathname}
-              >
-                Research
-              </MobileNavLink>
-              <MobileNavLink
-                to="/projects"
-                onClick={closeMenu}
-                currentRoute={router.pathname}
-              >
-                Projects
-              </MobileNavLink>
-              <MobileNavLink
-                to="/blogs"
-                onClick={closeMenu}
-                currentRoute={router.pathname}
-              >
-                Blogs
-              </MobileNavLink>
-              <MobileNavLink
-                to="/gallery"
-                onClick={closeMenu}
-                currentRoute={router.pathname}
-              >
-                Gallery
-              </MobileNavLink>
-            </div>
-
-            <MobileNavLink
-              to="/contact-us"
-              onClick={closeMenu}
-              currentRoute={router.pathname}
-            >
-              Contact Us
-            </MobileNavLink>
+            </Reveal>
+            {(
+              [
+                ["about", "About"],
+                ["resources", "Resources"],
+                ["community", "Community"],
+              ] as const
+            ).map(([id, label], i) => (
+              <Reveal key={id} open={isMenuOpen} index={i + 2}>
+                <MobileAccordion
+                  label={label}
+                  items={NAV_GROUPS[id]}
+                  currentRoute={router.pathname}
+                  onNavigate={closeMenu}
+                />
+              </Reveal>
+            ))}
 
             {/* Mobile Login/User */}
+            <Reveal open={isMenuOpen} index={5}>
             {me ? (
               <div className="mt-6 pt-6 border-t border-white/10">
                 <Link
@@ -638,16 +468,207 @@ const NavBar: React.FC = () => {
                 <Link
                   href="/login"
                   onClick={closeMenu}
-                  className="block px-4 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors text-center font-semibold"
+                  className="block px-4 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-all duration-300 text-center font-semibold active:scale-95"
                 >
                   Login
                 </Link>
               </div>
             )}
+            </Reveal>
+          </div>
+      </div>
+    </nav>
+  );
+};
+
+// Staggered fade/slide-in for drawer items; delay applies only when opening
+const Reveal: React.FC<{
+  open: boolean;
+  index: number;
+  children: React.ReactNode;
+}> = ({ open, index, children }) => (
+  <div
+    style={{ transitionDelay: open ? `${100 + index * 60}ms` : "0ms" }}
+    className={`transition-all duration-500 ease-out ${
+      open ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
+    }`}
+  >
+    {children}
+  </div>
+);
+
+const NAV_GROUPS = {
+  about: [
+    { href: "/about", label: "About Us", icon: InformationCircleIcon },
+    { href: "/committee", label: "Committee", icon: UsersIcon },
+    { href: "/contact-us", label: "Contact", icon: EnvelopeIcon },
+  ],
+  resources: [
+    { href: "/research", label: "Research", icon: BeakerIcon },
+    { href: "/projects", label: "Projects", icon: CodeBracketIcon },
+    { href: "/blogs", label: "Blogs", icon: NewspaperIcon },
+    { href: "/gallery", label: "Gallery", icon: PhotoIcon },
+    { href: "/lag", label: "Lag", icon: ArchiveBoxIcon },
+  ],
+  community: [
+    { href: "/alumni", label: "Alumni", icon: AcademicCapIcon },
+    { href: "/ambassadors", label: "Ambassadors", icon: StarIcon },
+  ],
+};
+
+// Mobile accordion: smooth height animation via grid-rows transition
+const MobileAccordion: React.FC<{
+  label: string;
+  items: { href: string; label: string }[];
+  currentRoute: string;
+  onNavigate: () => void;
+}> = ({ label, items, currentRoute, onNavigate }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <button
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="w-full flex items-center justify-between px-4 py-3 rounded-lg text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-300"
+      >
+        <span className={open ? "text-blue-400 font-semibold" : ""}>{label}</span>
+        <ChevronDownIcon
+          className={`w-5 h-5 transition-transform duration-300 ${
+            open ? "rotate-180 text-blue-400" : ""
+          }`}
+        />
+      </button>
+      <div
+        className={`grid transition-all duration-300 ease-out ${
+          open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div className="overflow-hidden">
+          <div className="ml-4 pl-2 border-l border-white/10">
+            {items.map((item) => (
+              <MobileNavLink
+                key={item.href}
+                to={item.href}
+                onClick={onNavigate}
+                currentRoute={currentRoute}
+              >
+                {item.label}
+              </MobileNavLink>
+            ))}
           </div>
         </div>
-      )}
-    </nav>
+      </div>
+    </div>
+  );
+};
+
+// Animated Desktop Dropdown (opens on hover and click, always mounted for transitions)
+interface NavDropdownProps {
+  id: string;
+  label: string;
+  openMenu: string | null;
+  setOpenMenu: (id: string | null) => void;
+  currentRoute: string;
+  items: {
+    href: string;
+    label: string;
+    icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+  }[];
+}
+
+const NavDropdown: React.FC<NavDropdownProps> = ({
+  id,
+  label,
+  openMenu,
+  setOpenMenu,
+  currentRoute,
+  items,
+}) => {
+  const open = openMenu === id;
+  const closeTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isActive = items.some((i) => currentRoute.startsWith(i.href));
+
+  const cancelClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+  };
+  const handleEnter = () => {
+    cancelClose();
+    setOpenMenu(id);
+  };
+  const handleLeave = () => {
+    cancelClose();
+    closeTimer.current = setTimeout(() => setOpenMenu(null), 150);
+  };
+
+  return (
+    <div
+      className="relative nav-dropdown-container"
+      onMouseEnter={handleEnter}
+      onMouseLeave={handleLeave}
+    >
+      <button
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpenMenu(open ? null : id);
+        }}
+        className={`px-3 py-2 font-semibold text-sm uppercase tracking-wide transition-all duration-300 flex items-center gap-1.5 rounded-lg ${
+          isActive || open
+            ? "text-blue-400 bg-blue-500/10"
+            : "text-white hover:text-blue-400 hover:bg-white/5"
+        }`}
+      >
+        {label}
+        <ChevronDownIcon
+          className={`w-4 h-4 transition-transform duration-300 ease-out ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      <div
+        role="menu"
+        className={`absolute top-full left-0 pt-3 w-60 z-50 origin-top-left transition-all duration-200 ease-out ${
+          open
+            ? "opacity-100 translate-y-0 scale-100 pointer-events-auto visible"
+            : "opacity-0 -translate-y-2 scale-95 pointer-events-none invisible"
+        }`}
+      >
+        <div className="bg-slate-800/95 backdrop-blur-xl border border-white/20 rounded-xl shadow-2xl overflow-hidden">
+          <div className="p-1.5">
+            {items.map(({ href, label: itemLabel, icon: Icon }, idx) => {
+              const active = currentRoute === href;
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  role="menuitem"
+                  onClick={() => setOpenMenu(null)}
+                  style={{
+                    transitionDelay: open ? `${idx * 40}ms` : "0ms",
+                  }}
+                  className={`group flex items-center gap-3 px-4 py-3 text-sm rounded-lg transition-all duration-300 ${
+                    open
+                      ? "opacity-100 translate-x-0"
+                      : "opacity-0 -translate-x-2"
+                  } ${
+                    active
+                      ? "bg-blue-500/15 text-blue-400"
+                      : "text-gray-300 hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-blue-600/10 hover:text-blue-400 hover:translate-x-1"
+                  }`}
+                >
+                  <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center group-hover:bg-blue-500/20 transition-colors">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <span className="font-medium">{itemLabel}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
 
