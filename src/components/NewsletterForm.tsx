@@ -48,20 +48,20 @@ export const NewsletterForm: React.FC<NewsletterFormProps> = ({
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-3">
-        <div className="flex flex-col sm:flex-row gap-2">
+        <div className="flex min-w-0 flex-col gap-2">
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Enter your email"
             disabled={loading || success}
-            className="flex-1 px-4 py-2 rounded-lg bg-gray-800 text-white placeholder-gray-500 border border-gray-700 focus:border-pink-500 focus:outline-none transition-colors disabled:opacity-50"
+            className="w-full min-w-0 px-4 py-2 rounded-lg bg-gray-800 text-white placeholder-gray-500 border border-gray-700 focus:border-pink-500 focus:outline-none transition-colors disabled:opacity-50"
             required
           />
           <button
             type="submit"
             disabled={loading || !email.trim() || (success && showMessage)}
-            className="px-6 py-2 bg-gradient-to-r from-pink-500 to-purple-600 text-white font-medium rounded-lg hover:from-pink-600 hover:to-purple-700 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+            className="w-full px-6 py-2 bg-gradient-to-r from-pink-500 to-purple-600 text-white font-medium rounded-lg hover:from-pink-600 hover:to-purple-700 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
           >
             {loading
               ? "Subscribing..."

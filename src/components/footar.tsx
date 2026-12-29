@@ -161,6 +161,7 @@ const Footer = () => {
                 { href: "/projects", label: "Projects" },
                 { href: "/blogs", label: "Blogs" },
                 { href: "/gallery", label: "Gallery" },
+                { href: "/lag", label: "Lag" },
               ].map((link) => (
                 <Link
                   key={link.href}
@@ -214,7 +215,7 @@ const Footer = () => {
           </div>
 
           {/* Newsletter */}
-          <div className="lg:col-span-1">
+          <div className="min-w-0 lg:col-span-1">
             <NewsletterForm />
           </div>
         </div>
