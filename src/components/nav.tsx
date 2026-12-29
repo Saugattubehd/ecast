@@ -169,7 +169,7 @@ const NavBar: React.FC = () => {
               { href: "/projects", label: "Projects", icon: CodeBracketIcon },
               { href: "/blogs", label: "Blogs", icon: NewspaperIcon },
               { href: "/gallery", label: "Gallery", icon: PhotoIcon },
-              { href: "/lag", label: "Lag", icon: ArchiveBoxIcon },
+              { href: "/lag", label: "LAG", icon: ArchiveBoxIcon },
             ]}
           />
           <NavDropdown
@@ -508,7 +508,7 @@ const NAV_GROUPS = {
     { href: "/projects", label: "Projects", icon: CodeBracketIcon },
     { href: "/blogs", label: "Blogs", icon: NewspaperIcon },
     { href: "/gallery", label: "Gallery", icon: PhotoIcon },
-    { href: "/lag", label: "Lag", icon: ArchiveBoxIcon },
+    { href: "/lag", label: "LAG", icon: ArchiveBoxIcon },
   ],
   community: [
     { href: "/alumni", label: "Alumni", icon: AcademicCapIcon },
