@@ -49,7 +49,6 @@ import {
   ChartBarIcon,
   PresentationChartLineIcon,
   UserPlusIcon,
-  Bars3Icon,
   ArchiveBoxIcon,
 } from "@heroicons/react/24/outline";
 
@@ -59,6 +58,9 @@ export default function AdminDashboard() {
   const [authReady, setAuthReady] = useState(false);
   // Collapse sidebar by default on small screens to improve mobile UX
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  useEffect(() => {
+    setSidebarCollapsed(window.innerWidth < 1024);
+  }, []);
   const [sidebarUser, setSidebarUser] = useState<{
     name: string;
     role?: string;
@@ -658,24 +660,11 @@ export default function AdminDashboard() {
 
   if (!authReady) return null;
 
-  const contentMarginClass = sidebarCollapsed ? "md:ml-20" : "md:ml-64";
-
   return (
     <>
       <NavBar />
       <ToastContainer toasts={toast.toasts} removeToast={toast.removeToast} />
-      <div className="flex bg-gray-950 text-white min-h-screen w-full overflow-x-hidden">
-        {/* Mobile Sidebar Toggle */}
-        <div className="md:hidden fixed top-20 left-4 z-50">
-          <button
-            onClick={() => setSidebarCollapsed((v) => !v)}
-            className="bg-gray-800 p-3 rounded-lg shadow-lg hover:bg-gray-700 transition"
-            aria-label="Toggle sidebar"
-            aria-pressed={!sidebarCollapsed}
-          >
-            <Bars3Icon className="w-6 h-6" />
-          </button>
-        </div>
+      <div className="flex items-start bg-gray-950 text-white min-h-screen w-full overflow-x-clip">
         {/* Mobile overlay when sidebar is open */}
         {!sidebarCollapsed && (
           <div
@@ -820,7 +809,7 @@ export default function AdminDashboard() {
         />
 
         <div
-          className={`flex-1 ml-0 ${contentMarginClass} transition-all duration-300 p-4 sm:p-6 md:p-8 mt-16`}
+          className="min-w-0 flex-1 ml-0 transition-all duration-300 p-4 sm:p-6 md:p-8 mt-16"
         >
           {activeSection === "overview" && (
             <div className="max-w-7xl mx-auto space-y-4">

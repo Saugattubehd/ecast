@@ -20,8 +20,6 @@ import {
   TrophyIcon,
   HomeIcon,
   ChartBarIcon,
-  Bars3Icon,
-  XMarkIcon,
   PaperAirplaneIcon,
 } from "@heroicons/react/24/outline";
 import { authedFetch } from "@/lib/apiClient";
@@ -30,7 +28,6 @@ const base = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
 
 export default function AlumniDashboard() {
   const [authReady, setAuthReady] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   // Collapse sidebar on small screens for better mobile responsiveness
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [sidebarUser, setSidebarUser] = useState<{
@@ -310,24 +307,7 @@ export default function AlumniDashboard() {
   return (
     <>
       <NavBar />
-      <div className="bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white min-h-screen w-full overflow-x-hidden">
-        {/* Mobile Menu Button */}
-        <div className="md:hidden fixed top-20 left-4 z-50">
-          <button
-            onClick={() => {
-              setSidebarOpen(!sidebarOpen);
-              setSidebarCollapsed((v) => !v);
-            }}
-            className="bg-gray-800 p-3 rounded-lg shadow-lg hover:bg-gray-700 transition"
-          >
-            {sidebarOpen ? (
-              <XMarkIcon className="w-6 h-6" />
-            ) : (
-              <Bars3Icon className="w-6 h-6" />
-            )}
-          </button>
-        </div>
-
+      <div className="md:flex md:items-start bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white min-h-screen w-full overflow-x-clip">
         {/* Sidebar */}
         <Sidebar
           expanded={!sidebarCollapsed}
@@ -375,10 +355,7 @@ export default function AlumniDashboard() {
         {!sidebarCollapsed && (
           <div
             className="md:hidden fixed inset-0 bg-black/40 z-30"
-            onClick={() => {
-              setSidebarCollapsed(true);
-              setSidebarOpen(false);
-            }}
+            onClick={() => setSidebarCollapsed(true)}
           />
         )}
 
@@ -414,9 +391,7 @@ export default function AlumniDashboard() {
 
         {/* Main Content */}
         <div
-          className={`${
-            sidebarCollapsed ? "md:ml-20" : "md:ml-64"
-          } ml-0 p-4 md:p-6 pt-24 transition-all duration-300`}
+          className="min-w-0 flex-1 ml-0 p-4 md:p-6 pt-24 transition-all duration-300"
         >
           {/* Profile Completion Hint */}
           {(() => {
