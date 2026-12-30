@@ -25,6 +25,7 @@ const NavBar: React.FC = () => {
   const [userOpen, setUserOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [me, setMe] = useState<any>(null);
+  const userButtonRef = React.useRef<HTMLButtonElement>(null);
   const router = useRouter();
 
   const handleMenuToggle = () => {
@@ -62,6 +63,8 @@ const NavBar: React.FC = () => {
 
   React.useEffect(() => {
     setOpenMenu(null);
+    setUserOpen(false);
+    setIsMenuOpen(false);
   }, [router.pathname]);
 
   const logout = () => {
@@ -70,6 +73,7 @@ const NavBar: React.FC = () => {
     localStorage.removeItem("user");
     setMe(null);
     setUserOpen(false);
+    setIsMenuOpen(false);
     router.push("/");
   };
 
@@ -183,15 +187,41 @@ const NavBar: React.FC = () => {
               { href: "/ambassadors", label: "Ambassadors", icon: StarIcon },
             ]}
           />
-          <div className="relative ml-3 user-dropdown-container">
+          <div
+            className="relative ml-3 user-dropdown-container"
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) {
+                setUserOpen(false);
+              }
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && userOpen) {
+                event.preventDefault();
+                event.stopPropagation();
+                setUserOpen(false);
+                userButtonRef.current?.focus();
+              }
+            }}
+          >
             {me ? (
               <>
                 <button
+                  ref={userButtonRef}
+                  type="button"
+                  id="account-menu-toggle"
+                  aria-label={`Account options for ${me.full_name || me.username || "User"}`}
+                  aria-expanded={userOpen}
+                  aria-controls={userOpen ? "account-menu-panel" : undefined}
                   onClick={(e) => {
                     e.stopPropagation();
+                    setOpenMenu(null);
                     setUserOpen((v) => !v);
                   }}
-                  className="flex items-center gap-3 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-blue-400/50 px-4 py-2.5 rounded-xl transition-all shadow-lg hover:shadow-blue-500/20 min-w-[200px]"
+                  className={`flex items-center gap-3 border px-3 py-2 rounded-xl transition-colors w-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 ${
+                    userOpen
+                      ? "bg-blue-500/10 border-blue-400/40"
+                      : "bg-white/5 hover:bg-white/10 border-white/10 hover:border-blue-400/40"
+                  }`}
                 >
                   {me.user_photo || me.committee_member_photo ? (
                     <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-blue-400 flex-shrink-0 ring-2 ring-blue-400/20">
@@ -213,7 +243,7 @@ const NavBar: React.FC = () => {
                       />
                     </div>
                   ) : (
-                    <span className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 text-white flex items-center justify-center text-sm font-bold border-2 border-blue-400 ring-2 ring-blue-400/20">
+                    <span className="w-9 h-9 flex-shrink-0 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 text-white flex items-center justify-center text-sm font-bold border-2 border-blue-400 ring-2 ring-blue-400/20">
                       {(me.full_name || me.username || "?")
                         .trim()
                         .charAt(0)
@@ -237,12 +267,20 @@ const NavBar: React.FC = () => {
                   />
                 </button>
                 {userOpen && (
-                  <div className="absolute right-0 mt-3 w-72 bg-slate-800/95 backdrop-blur-xl border border-white/20 rounded-xl shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                  <div
+                    id="account-menu-panel"
+                    role="region"
+                    aria-labelledby="account-menu-toggle"
+                    className="absolute top-full inset-x-0 mt-2 w-full max-h-[calc(100dvh-7rem)] overflow-y-auto bg-slate-900/95 backdrop-filter backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl shadow-black/40 z-50"
+                  >
                     {/* User Info Header */}
-                    <div className="px-5 py-4 bg-gradient-to-br from-blue-500/10 via-blue-600/5 to-transparent border-b border-white/10">
+                    <div className="px-5 py-5 border-b border-white/10">
+                      <p className="mb-3 text-xs font-medium uppercase tracking-widest text-slate-400">
+                        Signed in as
+                      </p>
                       <div className="flex items-center gap-4 mb-2">
                         {me.user_photo || me.committee_member_photo ? (
-                          <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-blue-400 shadow-xl flex-shrink-0 ring-4 ring-blue-400/10">
+                          <div className="w-12 h-12 rounded-full overflow-hidden border border-blue-400/40 flex-shrink-0">
                             <Image
                               src={
                                 (
@@ -256,14 +294,14 @@ const NavBar: React.FC = () => {
                                     }`
                               }
                               alt={me.full_name || me.username || "User"}
-                              width={64}
-                              height={64}
+                              width={48}
+                              height={48}
                               className="w-full h-full object-cover"
                               unoptimized
                             />
                           </div>
                         ) : (
-                          <span className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 text-white flex items-center justify-center text-2xl font-bold border-2 border-blue-400 shadow-xl ring-4 ring-blue-400/10">
+                          <span className="w-12 h-12 flex-shrink-0 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 text-white flex items-center justify-center text-lg font-bold">
                             {(me.full_name || me.username || "?")
                               .trim()
                               .charAt(0)
@@ -274,12 +312,12 @@ const NavBar: React.FC = () => {
                           <div className="text-base font-bold text-white truncate">
                             {me.full_name || me.username}
                           </div>
-                          <div className="text-xs text-blue-400 font-semibold uppercase tracking-wide mt-0.5">
+                          <div className="inline-block max-w-full break-words rounded-md bg-blue-400/10 px-2 py-1 text-xs text-blue-300 font-medium mt-1">
                             {roleLabel()}
                           </div>
                         </div>
                       </div>
-                      <div className="text-xs text-gray-400 truncate px-1">
+                      <div className="text-sm text-slate-400 break-all">
                         {me.email || me.username}
                       </div>
                     </div>
@@ -287,30 +325,31 @@ const NavBar: React.FC = () => {
                     {/* Menu Items */}
                     <div className="p-2">
                       <Link
-                        href={`/${
-                          me.role === "ADMIN"
-                            ? "me"
-                            : me.role === "AMBASSADOR"
-                            ? "me"
-                            : me.role === "ALUMNI"
-                            ? "me"
-                            : "me"
-                        }`}
+                        href="/me"
                         onClick={() => setUserOpen(false)}
-                        className="group flex items-center gap-3 px-4 py-3 hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-blue-600/10 rounded-lg transition-all text-gray-200 hover:text-white"
+                        aria-current={router.pathname === "/me" ? "page" : undefined}
+                        className={`group flex items-center gap-3 px-3 py-3 rounded-xl transition-colors text-slate-200 hover:text-white hover:bg-blue-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-400 ${
+                          router.pathname === "/me" ? "bg-blue-500/10" : ""
+                        }`}
                       >
                         <div className="w-9 h-9 rounded-lg bg-white/5 flex items-center justify-center group-hover:bg-blue-500/20 transition-colors">
                           <RectangleStackIcon className="w-5 h-5 text-gray-400 group-hover:text-blue-400" />
                         </div>
-                        <span className="text-sm font-medium">Dashboard</span>
+                        <div className="flex-1">
+                          <span className="block text-sm font-semibold">Dashboard</span>
+                          <span className="block mt-0.5 text-xs text-slate-400">
+                            Manage your account and activity
+                          </span>
+                        </div>
                       </Link>
                     </div>
 
                     {/* Logout Button */}
                     <div className="border-t border-white/10 p-2">
                       <button
+                        type="button"
                         onClick={logout}
-                        className="w-full group flex items-center gap-3 px-4 py-3 hover:bg-gradient-to-r hover:from-red-500/10 hover:to-red-600/10 rounded-lg transition-all text-red-400 hover:text-red-300"
+                        className="w-full group flex items-center gap-3 px-3 py-3 hover:bg-red-500/10 rounded-xl transition-colors text-red-400 hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-400"
                       >
                         <div className="w-9 h-9 rounded-lg bg-white/5 flex items-center justify-center group-hover:bg-red-500/20 transition-colors">
                           <ArrowRightOnRectangleIcon className="w-5 h-5" />
@@ -333,8 +372,12 @@ const NavBar: React.FC = () => {
         </div>
 
         {/* Mobile Menu Toggle */}
-        <div
-          className="lg:hidden flex items-center justify-center w-12 h-12 mr-4 text-white hover:text-blue-400 transition-colors duration-300 cursor-pointer"
+        <button
+          type="button"
+          aria-label={isMenuOpen ? "Close navigation" : "Open navigation"}
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-navigation"
+          className="lg:hidden flex items-center justify-center w-12 h-12 mr-4 text-white hover:text-blue-400 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded-lg"
           onClick={handleMenuToggle}
         >
           <svg
@@ -362,11 +405,12 @@ const NavBar: React.FC = () => {
               </>
             )}
           </svg>
-        </div>
+        </button>
       </div>
 
       {/* Mobile Menu (always mounted so open/close can animate) */}
       <div
+        id="mobile-navigation"
         aria-hidden={!isMenuOpen}
         className={`lg:hidden fixed top-20 left-0 text-left text-white backdrop-blur-xl bg-slate-950/90 w-full h-[calc(100vh-5rem)] p-6 overflow-y-auto transition-all duration-300 ease-out ${
           isMenuOpen
@@ -414,10 +458,13 @@ const NavBar: React.FC = () => {
             <Reveal open={isMenuOpen} index={5}>
             {me ? (
               <div className="mt-6 pt-6 border-t border-white/10">
+                <p className="mb-3 px-1 text-xs font-medium uppercase tracking-widest text-slate-400">
+                  Your account
+                </p>
                 <Link
                   href="/me"
                   onClick={closeMenu}
-                  className="block px-4 py-3 bg-white/5 rounded-lg mb-2"
+                  className="block px-4 py-4 bg-white/5 hover:bg-blue-500/10 border border-white/10 rounded-xl mb-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                 >
                   <div className="flex items-center gap-3">
                     {me.user_photo || me.committee_member_photo ? (
@@ -447,17 +494,22 @@ const NavBar: React.FC = () => {
                           .toUpperCase()}
                       </span>
                     )}
-                    <div>
-                      <div className="text-sm font-semibold">
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-semibold truncate">
                         {me.full_name || me.username}
                       </div>
-                      <div className="text-xs text-blue-400">{roleLabel()}</div>
+                      <div className="text-xs text-blue-400 break-words">{roleLabel()}</div>
                     </div>
+                  </div>
+                  <div className="mt-3 pt-3 border-t border-white/10 flex items-center gap-2 text-sm text-blue-300">
+                    <RectangleStackIcon className="w-4 h-4" />
+                    Open dashboard
                   </div>
                 </Link>
                 <button
+                  type="button"
                   onClick={logout}
-                  className="w-full px-4 py-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg transition-colors flex items-center gap-2 justify-center"
+                  className="w-full px-4 py-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-xl transition-colors flex items-center gap-2 justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
                 >
                   <ArrowRightOnRectangleIcon className="w-5 h-5" />
                   Log Out

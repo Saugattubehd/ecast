@@ -76,7 +76,7 @@ export default function NoticesAndEventsSection({
 
                 {displayNotice.map((notice) => (
                   <Link key={notice.id} href={`/notices`} className="block">
-                    <div className="border border-gray-800 rounded-lg p-6 hover:border-blue-500 hover:bg-gray-900 transition-all bg-gray-900/50">
+                    <div className="border border-gray-800 rounded-lg p-5 md:p-6 hover:border-blue-500 hover:bg-gray-900 transition-all bg-gray-900/50">
                       <div className="flex items-start justify-between gap-3 mb-3">
                         <h3 className="font-semibold text-white text-xl flex-1 line-clamp-2">
                           {notice.title}
@@ -148,9 +148,9 @@ export default function NoticesAndEventsSection({
                   </svg>
                   Our Community
                 </h2>
-                <div className="space-y-4">
+                <div className="space-y-5 md:space-y-4">
                   {userCounts.alumni > 0 && (
-                    <div className="border border-gray-800 rounded-lg p-6 bg-gray-900/50">
+                    <div className="border border-gray-800 rounded-lg p-5 md:p-6 bg-gray-900/50">
                       <div className="flex items-center gap-4">
                         <div className="p-4 bg-purple-900/50 rounded-lg">
                           <svg
@@ -186,7 +186,7 @@ export default function NoticesAndEventsSection({
                   )}
 
                   {userCounts.ambassadors > 0 && (
-                    <div className="border border-gray-800 rounded-lg p-6 bg-gray-900/50">
+                    <div className="border border-gray-800 rounded-lg p-5 md:p-6 bg-gray-900/50">
                       <div className="flex items-center gap-4">
                         <div className="p-4 bg-blue-900/50 rounded-lg">
                           <svg
@@ -342,7 +342,7 @@ export default function NoticesAndEventsSection({
               </h2>
               <div className="space-y-5">
                 {userCounts.alumni > 0 && (
-                  <div className="border border-gray-800 rounded-lg p-6 bg-gray-900/50">
+                  <div className="border border-gray-800 rounded-lg p-5 md:p-6 bg-gray-900/50">
                     <div className="flex items-center gap-4">
                       <div className="p-4 bg-purple-900/50 rounded-lg">
                         <svg
@@ -378,7 +378,7 @@ export default function NoticesAndEventsSection({
                 )}
 
                 {userCounts.ambassadors > 0 && (
-                  <div className="border border-gray-800 rounded-lg p-6 bg-gray-900/50">
+                  <div className="border border-gray-800 rounded-lg p-5 md:p-6 bg-gray-900/50">
                     <div className="flex items-center gap-4">
                       <div className="p-4 bg-blue-900/50 rounded-lg">
                         <svg
