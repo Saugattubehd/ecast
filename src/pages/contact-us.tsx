@@ -84,7 +84,7 @@ const Contact: React.FC = () => {
       <NavBar />
 
       {/* Hero Section */}
-      <div className="bg-black pt-24 pb-12">
+      <div className="bg-slate-950 pt-16 pb-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-5xl md:text-6xl font-bold text-white mb-4">
             Get In <span className="text-red-500">Touch</span>
@@ -102,7 +102,7 @@ const Contact: React.FC = () => {
           {/* Contact Info Cards */}
           <div className="grid md:grid-cols-3 gap-6 mb-12">
             {/* Phone Card */}
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-6 hover:border-red-500 transition-all duration-300 shadow-lg hover:shadow-red-500/20">
+            <div className="bg-gray-900 border border-blue-800 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 rounded-lg p-6 hover:border-red-500 transition-all duration-300 shadow-lg hover:shadow-red-500/20">
               <div className="flex items-center justify-center w-12 h-12 bg-red-600/20 rounded-lg mb-4 mx-auto">
                 <FaPhoneVolume className="w-6 h-6 text-red-500" />
               </div>
@@ -126,7 +126,7 @@ const Contact: React.FC = () => {
             </div>
 
             {/* Email Card */}
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-6 hover:border-red-500 transition-all duration-300 shadow-lg hover:shadow-red-500/20">
+            <div className="bg-gray-900 border border-blue-800 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 rounded-lg p-6 hover:border-red-500 transition-all duration-300 shadow-lg hover:shadow-red-500/20">
               <div className="flex items-center justify-center w-12 h-12 bg-red-600/20 rounded-lg mb-4 mx-auto">
                 <FaEnvelope className="w-6 h-6 text-red-500" />
               </div>
@@ -142,7 +142,7 @@ const Contact: React.FC = () => {
             </div>
 
             {/* Location Card */}
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-6 hover:border-red-500 transition-all duration-300 shadow-lg hover:shadow-red-500/20">
+            <div className="bg-gray-900 border border-blue-800 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 rounded-lg p-6 hover:border-red-500 transition-all duration-300 shadow-lg hover:shadow-red-500/20">
               <div className="flex items-center justify-center w-12 h-12 bg-red-600/20 rounded-lg mb-4 mx-auto">
                 <FaMapMarkerAlt className="w-6 h-6 text-red-500" />
               </div>
@@ -165,7 +165,7 @@ const Contact: React.FC = () => {
           {/* Form and Map Section */}
           <div className="grid lg:grid-cols-2 gap-8">
             {/* Contact Form - Shows first on mobile */}
-            <div className="bg-gray-900 rounded-lg shadow-lg p-8 border border-gray-800 order-1">
+            <div className="bg-gray-900 rounded-lg shadow-lg p-8 border border-blue-800 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 order-1">
               <h2 className="text-3xl font-bold text-white mb-6">
                 Send us a Message
               </h2>
@@ -341,7 +341,7 @@ const Contact: React.FC = () => {
             {/* Map and Social Section - Shows second on mobile */}
             <div className="space-y-6 order-2">
               {/* Map */}
-              <div className="bg-gray-900 rounded-lg shadow-lg overflow-hidden border border-gray-800">
+              <div className="bg-gray-900 rounded-lg shadow-lg overflow-hidden border border-blue-800 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600">
                 <iframe
                   title="ECAST Location"
                   width="100%"
@@ -354,7 +354,7 @@ const Contact: React.FC = () => {
               </div>
 
               {/* Social Links */}
-              <div className="bg-gray-900 rounded-lg shadow-lg p-8 border border-gray-800">
+              <div className="bg-gray-900 rounded-lg shadow-lg p-8 border border-blue-800 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600">
                 <h3 className="text-2xl font-bold text-white mb-6 text-center">
                   Connect With Us
                 </h3>
@@ -399,7 +399,7 @@ const Contact: React.FC = () => {
               </div>
 
               {/* Info Box */}
-              <div className="bg-gray-900 rounded-lg shadow-lg p-8 border border-gray-800">
+              <div className="bg-gray-900 rounded-lg shadow-lg p-8 border border-blue-800 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600 active:border-red-600">
                 <h3 className="text-2xl font-bold text-white mb-4">
                   Need Help?
                 </h3>

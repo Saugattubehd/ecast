@@ -60,28 +60,27 @@ const NewsletterSubscribe: React.FC<NewsletterSubscribeProps> = ({
     }
   };
 
-  const getCategoryInfo = () => {
-    switch (category) {
-      case "EVENTS":
-        return { color: "purple", label: "Events" };
-      case "BLOGS":
-        return { color: "blue", label: "Blogs" };
-      case "RESEARCH":
-        return { color: "green", label: "Research" };
-      case "NOTICES":
-        return { color: "yellow", label: "Notices" };
-      case "PROJECTS":
-        return { color: "pink", label: "Projects" };
-      default:
-        return { color: "indigo", label: "General Updates" };
-    }
-  };
-
-  const categoryInfo = getCategoryInfo();
+const getCategoryInfo = () => {
+  switch (category) {
+    case "EVENTS":
+      return { label: "Events" };
+    case "BLOGS":
+      return { label: "Blogs" };
+    case "RESEARCH":
+      return { label: "Research" };
+    case "NOTICES":
+      return { label: "Notices" };
+    case "PROJECTS":
+      return { label: "Projects" };
+    default:
+      return { label: "General Updates" };
+  }
+};
+const categoryInfo = getCategoryInfo();
 
   if (compact) {
     return (
-      <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg p-4 my-4">
+      <div className="bg-gradient-to-r from-blue-50 to-sky-50 rounded-lg p-4 my-4">
         <form
           onSubmit={handleSubmit}
           className="flex flex-col sm:flex-row gap-2"
@@ -124,14 +123,11 @@ const NewsletterSubscribe: React.FC<NewsletterSubscribeProps> = ({
   }
 
   return (
-    <div className="bg-slate-900 rounded-xl shadow-xl overflow-hidden my-7 border border-white border-opacity-10">
+    <div className="bg-blue-950 rounded-xl shadow-xl overflow-hidden my-7 border border-white border-opacity-10">
       <div className="p-6 text-white">
-        <div className="mb-4">
-          <h3 className="text-xl font-bold mb-1">{title}</h3>
-          <p className="text-gray-400 text-sm">
-            Subscribe to {categoryInfo.label}
-          </p>
-        </div>
+       <div className="mb-4">
+        <h3 className="text-xl font-bold mb-1">{title}</h3>
+       </div>
 
         <p className="text-gray-300 text-sm mb-5">{description}</p>
 
@@ -186,8 +182,7 @@ const NewsletterSubscribe: React.FC<NewsletterSubscribeProps> = ({
           )}
 
           <p className="text-xs text-gray-400">
-            We respect your privacy. Unsubscribe at any time using the link in
-            our emails.
+            We respect your privacy. Unsubscribe at any time.
           </p>
         </form>
       </div>

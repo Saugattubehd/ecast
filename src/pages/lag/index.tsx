@@ -10,7 +10,7 @@ export default function LagLandingPage() {
         <title>LAG - Lend and Grow</title>
       </Head>
       <NavBar />
-      <main className="min-h-screen bg-gray-950 text-white pt-24">
+      <main className="min-h-screen bg-slate-950 text-white pt-24">
         <section className="max-w-6xl mx-auto px-4 md:px-6">
           <div className="grid lg:grid-cols-2 gap-10 items-center">
             <div>
