@@ -85,7 +85,7 @@ export default function AlumniDetail() {
     return (
       <>
         <NavBar />
-        <div className="bg-black text-white min-h-screen flex items-center justify-center">
+        <div className="bg-slate-950 text-white min-h-screen flex items-center justify-center">
           <div className="text-gray-400">Loading...</div>
         </div>
         <Footer />
@@ -96,7 +96,7 @@ export default function AlumniDetail() {
   return (
     <>
       <NavBar />
-      <div className="bg-black text-white min-h-screen">
+      <div className="bg-slate-950 text-white min-h-screen">
         <div className="max-w-5xl mx-auto p-6">
           {/* User Profile Section */}
           <div className="bg-gray-900 p-6 rounded-lg border border-gray-800 mb-8">

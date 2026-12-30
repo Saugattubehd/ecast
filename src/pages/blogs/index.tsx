@@ -16,7 +16,7 @@ const BlogList: React.FC<BlogListProps> = ({ blogs }) => {
   return (
     <>
       <Navbar />
-      <div className="flex justify-center bg-black w-full">
+      <div className="flex justify-center bg-slate-950 w-full">
         <div className={`${styles["semi-container9"]} px-4 lg:px-8`}>
           <h1 className="text-white text-center text-6xl font-bold my-8">
             Blogs
@@ -78,7 +78,7 @@ const BlogList: React.FC<BlogListProps> = ({ blogs }) => {
       </div>
 
       {/* Newsletter Subscription */}
-      <div className="bg-black py-8">
+      <div className="bg-slate-950 py-8">
         <div className="container mx-auto px-4 max-w-4xl">
           <NewsletterSubscribe
             category="BLOGS"

@@ -57,7 +57,7 @@ const Committee = () => {
   return (
     <>
       <NavBar />
-      <section className="bg-black from-theme-lqa flex w-full text-center flex-col p-4">
+      <section className="bg-slate-950 from-theme-lqa flex w-full text-center flex-col p-4">
         <h1 className="text-yellow-500 text-5xl my-8">Our Committee</h1>
         {loading ? (
           <div className="py-8 text-center">
