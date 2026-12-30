@@ -809,7 +809,7 @@ export default function AdminDashboard() {
         />
 
         <div
-          className="min-w-0 flex-1 ml-0 transition-all duration-300 p-4 sm:p-6 md:p-8 mt-16"
+          className="min-w-0 flex-1 ml-0 transition-all duration-300 p-4 sm:p-6 md:p-8"
         >
           {activeSection === "overview" && (
             <div className="max-w-7xl mx-auto space-y-4">

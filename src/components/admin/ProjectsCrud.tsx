@@ -253,7 +253,7 @@ export default function ProjectsCrud({
                   return (
                     <tr
                       key={p.id}
-                      className="hover:bg-[#252b47] transition-colors"
+                      className="hover:bg-blue-500/10 [&:hover>td:first-child]:shadow-[inset_3px_0_0_0_#60a5fa] transition-colors"
                     >
                       <td className="p-4">
                         <div className="text-white font-medium">{p.title}</div>

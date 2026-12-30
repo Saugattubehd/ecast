@@ -115,7 +115,7 @@ export const FiltersPanel: React.FC<FiltersPanelProps> = ({
               </div>
             </div>
 
-            <div className="p-6 space-y-4 max-h-[60vh] overflow-y-auto">
+            <div className="p-6 space-y-4 max-h-[60vh] overflow-y-auto custom-scrollbar">
               {availableFilters.map((filterKey) => (
                 <FilterInput
                   key={filterKey}
@@ -170,14 +170,14 @@ const FilterInput: React.FC<FilterInputProps> = ({
 }) => {
   return (
     <div>
-      <label className="block text-[10px] font-bold text-gray-700 mb-1.5 uppercase tracking-wider">
+      <label className="block text-xs font-bold text-slate-300 mb-1.5 uppercase tracking-wider">
         {label}
       </label>
       {options ? (
         <select
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 text-sm font-medium bg-white hover:border-purple-300"
+          className="w-full px-3 py-2 border border-slate-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 text-sm font-medium bg-slate-900 text-slate-100 [color-scheme:dark] hover:border-purple-400"
         >
           <option value="">All</option>
           {options.map((option) => (
@@ -193,12 +193,12 @@ const FilterInput: React.FC<FilterInputProps> = ({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
-            className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 text-sm font-medium hover:border-purple-300"
+            className="w-full px-3 py-2 pr-10 border border-slate-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 text-sm font-medium bg-slate-900 text-slate-100 placeholder:text-slate-400 hover:border-purple-400"
           />
           {value && (
             <button
               onClick={() => onChange("")}
-              className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-purple-600 bg-gray-100 hover:bg-purple-100 rounded p-0.5 transition-all duration-200"
+              className="absolute right-2 top-1/2 transform -translate-y-1/2 text-slate-300 hover:text-white bg-slate-700 hover:bg-slate-600 rounded p-0.5 transition-all duration-200"
             >
               <X className="w-3 h-3" />
             </button>

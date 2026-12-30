@@ -233,7 +233,7 @@ export default function BlogsCrud({
                   return (
                     <tr
                       key={b.id}
-                      className="hover:bg-[#252b47] transition-colors"
+                      className="hover:bg-blue-500/10 [&:hover>td:first-child]:shadow-[inset_3px_0_0_0_#60a5fa] transition-colors"
                     >
                       <td className="p-4">
                         <div className="font-medium text-white">{b.title}</div>

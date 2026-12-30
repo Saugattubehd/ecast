@@ -336,7 +336,7 @@ export default function ResearchCrud({
                   return (
                     <tr
                       key={item.slug}
-                      className="hover:bg-gray-800/40 transition-all duration-300 group"
+                      className="hover:bg-blue-500/10 [&:hover>td:first-child]:shadow-[inset_3px_0_0_0_#60a5fa] transition-colors group"
                     >
                       <td className="p-5 text-white font-semibold max-w-xs">
                         <div

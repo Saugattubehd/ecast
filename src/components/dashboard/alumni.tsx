@@ -391,7 +391,7 @@ export default function AlumniDashboard() {
 
         {/* Main Content */}
         <div
-          className="min-w-0 flex-1 ml-0 p-4 md:p-6 pt-24 transition-all duration-300"
+          className="min-w-0 flex-1 ml-0 p-4 md:p-6 transition-all duration-300"
         >
           {/* Profile Completion Hint */}
           {(() => {
