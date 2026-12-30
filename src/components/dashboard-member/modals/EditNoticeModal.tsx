@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowUpTrayIcon,
+  CheckIcon,
+  PencilSquareIcon,
   XMarkIcon,
   XCircleIcon,
 } from "@heroicons/react/24/outline";
@@ -85,206 +88,221 @@ export default function EditNoticeModal({
 
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-gradient-to-br from-gray-800 via-gray-900 to-black border border-purple-500/30 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto custom-scrollbar">
-        <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-pink-600 p-6 flex items-center justify-between rounded-t-2xl">
-          <h2 className="text-2xl font-bold text-white">Edit Notice</h2>
+  // Portal to body so the navbar can't cover the modal.
+  // `window.document` because the `document` state above shadows the global.
+  return createPortal(
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[9999] p-4">
+      <div className="bg-slate-800 border border-slate-600 rounded-xl shadow-2xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+        <div className="shrink-0 border-b border-slate-600 p-4 flex items-center justify-between">
+          <h2 className="font-bold text-base flex items-center gap-2 text-white">
+            <PencilSquareIcon className="w-4 h-4 text-blue-400" />
+            Edit Notice
+          </h2>
           <button
+            type="button"
             onClick={onClose}
-            className="text-white/80 hover:text-white transition-colors"
+            aria-label="Close"
+            className="p-1.5 text-gray-400 hover:text-white hover:bg-slate-700 rounded-lg transition-colors"
           >
-            <XMarkIcon className="w-6 h-6" />
+            <XMarkIcon className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
-          {/* Title */}
-          <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-300">
-              Notice Title
-            </label>
-            <input
-              type="text"
-              required
-              className={`w-full bg-gray-900/90 p-3 rounded-xl border ${
-                errors.title ? "border-red-500" : "border-purple-500/50"
-              } focus:ring-2 focus:ring-purple-500 focus:border-transparent font-semibold text-lg text-white transition-all`}
-              placeholder="Enter notice title"
-              value={title}
-              onChange={(e) => {
-                setTitle(e.target.value);
-                if (errors.title) {
-                  const { title, ...rest } = errors;
-                  setErrors(rest);
-                }
-              }}
-            />
-            {errors.title && (
-              <p className="error-message text-red-400 text-sm mt-1 flex items-center gap-1">
-                <XCircleIcon className="w-4 h-4" />
-                {errors.title}
-              </p>
-            )}
-          </div>
-
-          {/* Content */}
-          <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-300">
-              Content
-            </label>
-            <textarea
-              required
-              className={`w-full bg-gray-900/90 p-3 rounded-xl border ${
-                errors.content ? "border-red-500" : "border-purple-500/50"
-              } focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none text-white transition-all`}
-              placeholder="Enter notice content"
-              rows={6}
-              value={content}
-              onChange={(e) => {
-                setContent(e.target.value);
-                if (errors.content) {
-                  const { content, ...rest } = errors;
-                  setErrors(rest);
-                }
-              }}
-            />
-            {errors.content && (
-              <p className="error-message text-red-400 text-sm mt-1 flex items-center gap-1">
-                <XCircleIcon className="w-4 h-4" />
-                {errors.content}
-              </p>
-            )}
-          </div>
-
-          {/* Audience */}
-          <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-300">
-              Target Audience
-            </label>
-            <select
-              className="w-full bg-gray-900/90 p-3 rounded-xl border border-purple-500/50 focus:ring-2 focus:ring-purple-500 focus:border-transparent text-white transition-all"
-              value={audience}
-              onChange={(e) => setAudience(e.target.value)}
-            >
-              <option value="ALL">All Members</option>
-              <option value="MEMBERS">Members Only</option>
-              <option value="AMBASSADORS">Ambassadors Only</option>
-            </select>
-          </div>
-
-          {/* Flyer Upload */}
-          <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-300 flex items-center gap-2">
-              <ArrowUpTrayIcon className="w-4 h-4 text-purple-400" />
-              Update Flyer Image{" "}
-              {flyer && (
-                <span className="text-green-400 text-xs">({flyer.name})</span>
+        <form onSubmit={handleSubmit} className="min-h-0 flex flex-col">
+          <div className="min-h-0 overflow-y-auto custom-scrollbar p-6 space-y-4">
+            {/* Title */}
+            <div className="space-y-2">
+              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+                Notice Title
+              </label>
+              <input
+                type="text"
+                required
+                className={`w-full bg-slate-900 px-3 py-2 rounded-lg border ${
+                  errors.title ? "border-red-500" : "border-slate-600"
+                } focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm font-medium text-slate-100 placeholder:text-slate-400 transition-all`}
+                placeholder="Enter notice title"
+                value={title}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  if (errors.title) {
+                    const { title, ...rest } = errors;
+                    setErrors(rest);
+                  }
+                }}
+              />
+              {errors.title && (
+                <p className="error-message text-red-400 text-sm mt-1 flex items-center gap-1">
+                  <XCircleIcon className="w-4 h-4" />
+                  {errors.title}
+                </p>
               )}
-              {notice?.flyer && !flyer && (
-                <span className="text-gray-500 text-xs">
-                  (Current: {notice.flyer.split("/").pop()})
-                </span>
-              )}
-            </label>
-            <input
-              type="file"
-              accept="image/*"
-              className="w-full p-3 bg-gray-900/90 border-2 border-dashed border-purple-500/30 rounded-xl hover:border-purple-500/50 transition-all duration-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-purple-600/20 file:text-purple-300 hover:file:bg-purple-600/30 file:transition-all cursor-pointer text-sm text-white"
-              onChange={(e) => {
-                setFlyer(e.target.files?.[0] || null);
-                if (errors.flyer) {
-                  const { flyer, ...rest } = errors;
-                  setErrors(rest);
-                }
-              }}
-            />
-            {errors.flyer && (
-              <p className="error-message text-red-400 text-sm mt-1 flex items-center gap-1">
-                <XCircleIcon className="w-4 h-4" />
-                {errors.flyer}
-              </p>
-            )}
-            {flyer && flyer.type?.startsWith("image/") && (
-              <div className="mt-3">
-                <img
-                  src={URL.createObjectURL(flyer)}
-                  alt="New flyer preview"
-                  className="max-h-48 rounded-lg border border-purple-500/30"
-                />
-              </div>
-            )}
-            <p className="text-xs text-gray-500 mt-1">
-              Supported: JPG, PNG, GIF, WebP (Max 10MB) - Used for popups
-            </p>
-          </div>
+            </div>
 
-          {/* Document Upload */}
-          <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-300 flex items-center gap-2">
-              <ArrowUpTrayIcon className="w-4 h-4 text-purple-400" />
-              Update Document{" "}
-              {document && (
-                <span className="text-green-400 text-xs">
-                  ({document.name})
-                </span>
+            {/* Content */}
+            <div className="space-y-2">
+              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+                Content
+              </label>
+              <textarea
+                required
+                className={`w-full bg-slate-900 px-3 py-2 rounded-lg border ${
+                  errors.content ? "border-red-500" : "border-slate-600"
+                } focus:ring-2 focus:ring-purple-500 focus:border-purple-500 resize-none text-sm font-medium text-slate-100 placeholder:text-slate-400 transition-all`}
+                placeholder="Enter notice content"
+                rows={6}
+                value={content}
+                onChange={(e) => {
+                  setContent(e.target.value);
+                  if (errors.content) {
+                    const { content, ...rest } = errors;
+                    setErrors(rest);
+                  }
+                }}
+              />
+              {errors.content && (
+                <p className="error-message text-red-400 text-sm mt-1 flex items-center gap-1">
+                  <XCircleIcon className="w-4 h-4" />
+                  {errors.content}
+                </p>
               )}
-              {notice?.document && !document && (
-                <span className="text-gray-500 text-xs">
-                  (Current: {notice.document.split("/").pop()})
-                </span>
+            </div>
+
+            {/* Audience */}
+            <div className="space-y-2">
+              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+                Target Audience
+              </label>
+              <select
+                className="w-full bg-slate-900 px-3 py-2 rounded-lg border border-slate-600 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm font-medium text-slate-100 [color-scheme:dark] transition-all"
+                value={audience}
+                onChange={(e) => setAudience(e.target.value)}
+              >
+                <option value="ALL">All Members</option>
+                <option value="MEMBERS">Members Only</option>
+                <option value="AMBASSADORS">Ambassadors Only</option>
+              </select>
+            </div>
+
+            {/* Flyer Upload */}
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                <ArrowUpTrayIcon className="w-4 h-4 text-blue-400" />
+                Update Flyer Image{" "}
+                {flyer && (
+                  <span className="text-green-400 normal-case">
+                    ({flyer.name})
+                  </span>
+                )}
+                {notice?.flyer && !flyer && (
+                  <span className="text-slate-400 normal-case">
+                    (Current: {notice.flyer.split("/").pop()})
+                  </span>
+                )}
+              </label>
+              <input
+                type="file"
+                accept="image/*"
+                className="w-full p-2 bg-slate-900 border border-slate-600 rounded-lg hover:border-purple-400 transition-colors file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-slate-700 file:text-slate-100 hover:file:bg-slate-600 cursor-pointer text-sm text-slate-300"
+                onChange={(e) => {
+                  setFlyer(e.target.files?.[0] || null);
+                  if (errors.flyer) {
+                    const { flyer, ...rest } = errors;
+                    setErrors(rest);
+                  }
+                }}
+              />
+              {errors.flyer && (
+                <p className="error-message text-red-400 text-sm mt-1 flex items-center gap-1">
+                  <XCircleIcon className="w-4 h-4" />
+                  {errors.flyer}
+                </p>
               )}
-            </label>
-            <input
-              type="file"
-              accept="application/pdf,.doc,.docx"
-              className="w-full p-3 bg-gray-900/90 border-2 border-dashed border-purple-500/30 rounded-xl hover:border-purple-500/50 transition-all duration-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-purple-600/20 file:text-purple-300 hover:file:bg-purple-600/30 file:transition-all cursor-pointer text-sm text-white"
-              onChange={(e) => {
-                setDocument(e.target.files?.[0] || null);
-                if (errors.document) {
-                  const { document, ...rest } = errors;
-                  setErrors(rest);
-                }
-              }}
-            />
-            {errors.document && (
-              <p className="error-message text-red-400 text-sm mt-1 flex items-center gap-1">
-                <XCircleIcon className="w-4 h-4" />
-                {errors.document}
+              {flyer && flyer.type?.startsWith("image/") && (
+                <div className="mt-3">
+                  <img
+                    src={URL.createObjectURL(flyer)}
+                    alt="New flyer preview"
+                    className="max-h-48 rounded-lg border border-slate-600"
+                  />
+                </div>
+              )}
+              <p className="text-xs text-slate-400 mt-1">
+                Supported: JPG, PNG, GIF, WebP (Max 10MB) - Used for popups
               </p>
-            )}
-            <p className="text-xs text-gray-500 mt-1">
-              Supported: PDF, DOC, DOCX (Max 10MB)
-            </p>
+            </div>
+
+            {/* Document Upload */}
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                <ArrowUpTrayIcon className="w-4 h-4 text-blue-400" />
+                Update Document{" "}
+                {document && (
+                  <span className="text-green-400 normal-case">
+                    ({document.name})
+                  </span>
+                )}
+                {notice?.document && !document && (
+                  <span className="text-slate-400 normal-case">
+                    (Current: {notice.document.split("/").pop()})
+                  </span>
+                )}
+              </label>
+              <input
+                type="file"
+                accept="application/pdf,.doc,.docx"
+                className="w-full p-2 bg-slate-900 border border-slate-600 rounded-lg hover:border-purple-400 transition-colors file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-slate-700 file:text-slate-100 hover:file:bg-slate-600 cursor-pointer text-sm text-slate-300"
+                onChange={(e) => {
+                  setDocument(e.target.files?.[0] || null);
+                  if (errors.document) {
+                    const { document, ...rest } = errors;
+                    setErrors(rest);
+                  }
+                }}
+              />
+              {errors.document && (
+                <p className="error-message text-red-400 text-sm mt-1 flex items-center gap-1">
+                  <XCircleIcon className="w-4 h-4" />
+                  {errors.document}
+                </p>
+              )}
+              <p className="text-xs text-slate-400 mt-1">
+                Supported: PDF, DOC, DOCX (Max 10MB)
+              </p>
+            </div>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex gap-3 pt-4">
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 p-3 rounded-xl font-bold text-white shadow-lg hover:shadow-purple-500/30 transition-all duration-300 hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
-            >
-              {isSubmitting ? (
-                <div className="flex items-center justify-center gap-2">
-                  <div className="w-5 h-5 border-3 border-white/30 border-t-white rounded-full animate-spin"></div>
-                  Saving...
-                </div>
-              ) : (
-                "Save Changes"
-              )}
-            </button>
+          <div className="shrink-0 border-t border-slate-600 p-4 flex gap-3">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-6 py-3 bg-gray-700/50 hover:bg-gray-700/70 text-gray-300 hover:text-white rounded-xl font-semibold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-semibold py-2 px-4 rounded-lg text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isSubmitting ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <CheckIcon className="w-4 h-4" />
+                  Save Changes
+                </>
+              )}
             </button>
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    window.document.body,
   );
 }
