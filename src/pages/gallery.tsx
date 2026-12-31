@@ -29,9 +29,9 @@ export default function GalleryPage() {
   return (
     <>
       <NavBar />
-      <div className="min-h-screen bg-black text-white">
+      <div className="min-h-screen bg-slate-950 text-white">
         <div className="max-w-7xl mx-auto pt-28 px-4 pb-16">
-          <h1 className="text-4xl font-bold mb-8 text-center bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+          <h1 className="text-4xl font-bold mb-8 text-center bg-gradient-to-r from-blue-400 to-sky-400 bg-clip-text text-transparent">
             Gallery
           </h1>
           {loading ? (
@@ -46,7 +46,7 @@ export default function GalleryPage() {
                 rows.map((g) => (
                   <div
                     key={g.id}
-                    className="group relative overflow-hidden rounded-xl cursor-pointer transform transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/50"
+                    className="group relative overflow-hidden rounded-xl cursor-pointer transform transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-blue-500/50"
                     onClick={() => setSelectedImage(g)}
                   >
                     {/* Image Container with fixed aspect ratio */}

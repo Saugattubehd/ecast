@@ -90,7 +90,7 @@ const NoticesPage: React.FC<NoticesPageProps> = ({
   return (
     <>
       <Navbar />
-      <div className="flex justify-center bg-black w-full min-h-screen">
+      <div className="flex justify-center bg-slate-950 w-full min-h-screen">
         <div className="w-full max-w-7xl px-4 lg:px-8 py-8">
           {/* Header */}
           <div className="text-center mb-12">
@@ -434,7 +434,7 @@ const NoticesPage: React.FC<NoticesPageProps> = ({
       )}
 
       {/* Newsletter Subscription - Matching background */}
-      <div className="bg-black py-8">
+      <div className="bg-slate-950 py-8">
         <div className="container mx-auto px-4 max-w-4xl">
           <NewsletterSubscribe
             category="NOTICES"

@@ -43,7 +43,7 @@ const Home = () => {
         <div className="static p-2 text-white flex flex-col w-full h-full justify-evenly items-center z-10 backdrop-blur-sm backdrop-brightness-50 bg-no-repeat bg-cover">
           <div className="relative p-6 rounded-lg text-9xl">
             <h1
-              className="text-6xl sm:text-9xl lg:text-10xl font-extralight tracking-wide hover:bg-white hover:text-yellow-500 transition-all duration-300"
+              className="text-6xl sm:text-9xl lg:text-10xl font-semibold tracking-wide hover:bg-white hover:text-yellow-500 transition-all duration-300"
               style={{
                 animation:
                   "gradientText 5s ease-in-out infinite, fadeToWhite 6s ease-in-out infinite 5s",
@@ -110,7 +110,7 @@ const Home = () => {
 
       {/* Loading State */}
       {isLoading && (
-        <section className="py-16 bg-black">
+        <section className="py-16 bg-slate-950">
           <div className="container mx-auto px-4 max-w-7xl">
             <div className="grid md:grid-cols-2 gap-8">
               {/* Left Column Skeleton */}

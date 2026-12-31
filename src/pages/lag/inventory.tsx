@@ -57,7 +57,7 @@ export default function LagInventoryPage() {
         <title>LAG Inventory</title>
       </Head>
       <NavBar />
-      <main className="min-h-screen bg-gray-950 text-white pt-24">
+      <main className="min-h-screen bg-slate-950 text-white pt-24">
         <section className="max-w-6xl mx-auto px-4 md:px-6 pb-16">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
             <div>
