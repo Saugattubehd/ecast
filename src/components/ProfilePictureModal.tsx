@@ -1,4 +1,7 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useId } from "react";
+import contentStyles from "./dashboard-member/MemberContentTabs.module.css";
+import modalStyles from "./modals/DashboardModalTheme.module.css";
+import styles from "./ProfileModal.module.css";
 import {
   XMarkIcon,
   PhotoIcon,
@@ -20,6 +23,7 @@ export default function ProfilePictureModal({
   userName,
   onUpload,
 }: ProfilePictureModalProps) {
+  const titleId = useId();
   const [preview, setPreview] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -97,24 +101,33 @@ export default function ProfilePictureModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm">
-      <div className="bg-[#1a1b2e] border border-gray-700 rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      className={`${contentStyles.memberContentTabs} ${modalStyles.theme} ${styles.profile} fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm`}
+    >
+      <div className={`${modalStyles.panel} ${modalStyles.standardPanel} bg-[#1a1b2e] border border-gray-700 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden`}>
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-700">
-          <h2 className="text-xl font-bold text-white">
-            Change Profile Picture
-          </h2>
+        <div className={`${modalStyles.header} flex items-center justify-between p-6 border-b border-gray-700`}>
+          <div className={modalStyles.heading}>
+            <h2 id={titleId} className={`${modalStyles.title} text-xl font-bold text-white`}>
+              Change Profile Picture
+            </h2>
+            <p className={modalStyles.subtitle}>Choose an image for your profile.</p>
+          </div>
           <button
             onClick={handleClose}
             disabled={uploading}
-            className="text-gray-400 hover:text-white transition-colors disabled:opacity-50"
+            aria-label="Close profile picture dialog"
+            className={`${modalStyles.closeButton} p-1.5 text-gray-400 hover:text-white transition-colors disabled:opacity-50`}
           >
             <XMarkIcon className="w-6 h-6" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-6">
+        <div className={`${modalStyles.body} ${modalStyles.formFields} ${styles.fields} p-6 space-y-6`}>
           {/* Current/Preview Image */}
           <div className="flex justify-center">
             <div className="relative">
@@ -122,10 +135,10 @@ export default function ProfilePictureModal({
                 <img
                   src={preview || currentImage}
                   alt={userName}
-                  className="w-32 h-32 rounded-full object-cover border-4 border-purple-500 shadow-lg"
+                  className={`${styles.avatar} w-32 h-32 rounded-full object-cover border-4 border-purple-500 shadow-lg`}
                 />
               ) : (
-                <div className="w-32 h-32 rounded-full bg-gradient-to-br from-purple-600 to-blue-600 text-white flex items-center justify-center text-4xl font-bold border-4 border-purple-500 shadow-lg">
+                <div className={`${styles.avatar} w-32 h-32 rounded-full bg-gradient-to-br from-purple-600 to-blue-600 text-white flex items-center justify-center text-4xl font-bold border-4 border-purple-500 shadow-lg`}>
                   {userName.charAt(0).toUpperCase()}
                 </div>
               )}
@@ -143,11 +156,11 @@ export default function ProfilePictureModal({
             onDragLeave={handleDrag}
             onDragOver={handleDrag}
             onDrop={handleDrop}
-            className={`border-2 border-dashed rounded-xl p-8 transition-all cursor-pointer ${
-              dragActive
+            data-drag-active={dragActive}
+            className={`${styles.uploadArea} border-2 border-dashed rounded-xl p-8 transition-all cursor-pointer ${dragActive
                 ? "border-purple-500 bg-purple-500/10"
                 : "border-gray-600 hover:border-purple-500/50 hover:bg-white/5"
-            }`}
+              }`}
             onClick={() => fileInputRef.current?.click()}
           >
             <input
@@ -159,7 +172,7 @@ export default function ProfilePictureModal({
             />
             <div className="flex flex-col items-center gap-3 text-center">
               <PhotoIcon className="w-12 h-12 text-gray-400" />
-              <div>
+              <div className={styles.uploadText}>
                 <p className="text-white font-medium">
                   Drop an image here or click to browse
                 </p>
@@ -171,7 +184,7 @@ export default function ProfilePictureModal({
           </div>
 
           {selectedFile && (
-            <div className="bg-gray-800/50 rounded-lg p-3 flex items-center justify-between">
+            <div className={`${styles.selectedFile} bg-gray-800/50 rounded-lg p-3 flex items-center justify-between`}>
               <div className="flex items-center gap-3">
                 <PhotoIcon className="w-5 h-5 text-purple-400" />
                 <div className="text-sm">
@@ -184,6 +197,7 @@ export default function ProfilePictureModal({
                 </div>
               </div>
               <button
+                aria-label="Remove selected image"
                 onClick={(e) => {
                   e.stopPropagation();
                   setPreview(null);
@@ -198,7 +212,7 @@ export default function ProfilePictureModal({
         </div>
 
         {/* Footer */}
-        <div className="flex gap-3 p-6 border-t border-gray-700 bg-gray-900/30">
+        <div className={`${modalStyles.actions} ${modalStyles.formActions} ${styles.footer} flex gap-3 p-6 border-t border-gray-700 bg-gray-900/30`}>
           <button
             onClick={handleClose}
             disabled={uploading}
@@ -209,7 +223,7 @@ export default function ProfilePictureModal({
           <button
             onClick={handleUpload}
             disabled={!selectedFile || uploading}
-            className="flex-1 px-4 py-2.5 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg"
+            className={`${styles.saveButton} flex-1 px-4 py-2.5 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg`}
           >
             {uploading ? (
               <>

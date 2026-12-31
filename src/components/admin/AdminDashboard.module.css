@@ -1,0 +1,390 @@
+.dashboard {
+  min-height: 100vh;
+  color: #f1f5f9;
+}
+
+.overview .surface {
+  border-color: #334155;
+  border-radius: 0.5rem;
+  background: #1e2b3b;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+}
+
+.overview .stat {
+  position: relative;
+  min-width: 0;
+  padding: 1rem;
+}
+
+.overview .stat:hover {
+  border-color: #64748b;
+}
+
+.overview .stat h3 {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.overview .stat > p {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+
+.statIcon {
+  display: flex;
+  width: 2rem;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: #f1f5f9;
+}
+
+.statIcon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  color: inherit;
+}
+
+.statBadge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.625rem;
+  font-weight: 500;
+}
+
+.overview .quickActions button {
+  padding: 0.375rem 0.75rem;
+  border: none;
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+}
+
+.overview .quickActions button:focus-visible,
+.dialog button:focus-visible {
+  outline: 2px solid var(--tab-icon, #818cf8);
+  outline-offset: 2px;
+}
+
+.overview [class~="from-slate-800"][class~="to-slate-900"] {
+  border-radius: 0.5rem;
+  background: #1e2b3b;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+}
+
+.overview [class~="from-slate-800"][class~="to-slate-900"] > h3 {
+  background: none;
+  color: #f1f5f9;
+  font-weight: 600;
+}
+
+.dashboard .contentSection {
+  max-width: 80rem;
+  margin-inline: auto;
+}
+
+.dashboard .contentSection > div:first-child {
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.dashboard .contentSection > div:first-child h1 {
+  color: #f1f5f9;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  letter-spacing: -0.025em;
+}
+
+.dashboard .contentSection > div:first-child > button {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  background: var(--tab-accent);
+  color: #f1f5f9;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.dashboard .contentSection > div:first-child > button:hover {
+  background: var(--tab-accent-hover);
+}
+
+.dashboard .contentSection [class~="bg-gray-900/50"],
+.dashboard .contentSection [class~="bg-[#1a1f3a]"] {
+  border-color: #334155;
+  border-radius: 0.5rem;
+  background: #1e2b3b;
+}
+
+.dashboard .contentSection [class~="bg-[#252b47]"] {
+  border-color: #334155;
+  background: #0f172a;
+}
+
+.dashboard .contentSection table {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.dashboard .contentSection :is(th, td) {
+  padding: 0.75rem;
+}
+
+.dashboard .userCard {
+  padding: 1rem;
+}
+
+.dashboard .userMain,
+.dashboard .userDetails > div {
+  min-width: 0;
+}
+
+.dashboard .userHeading {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.dashboard .userHeading h3 {
+  min-width: 0;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.dashboard .userActions button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  justify-content: center;
+}
+
+.dashboard .userIconButton {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 1279px) {
+  .dashboard .userLayout {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .dashboard .userActions {
+    justify-content: flex-end;
+    padding-top: 0.75rem;
+    border-top: 1px solid #334155;
+  }
+
+  .dashboard .userActions button {
+    background: rgb(15 23 42 / 60%);
+  }
+
+  .dashboard .userAlumniButton {
+    margin-right: auto;
+    padding-inline: 0.75rem;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 639px) {
+  .dashboard .userAlumniButton span {
+    font-size: 0.75rem;
+  }
+
+  .dashboard .userMain {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  /* Lets the details span the full card width below the avatar and name. */
+  .dashboard .userInfo {
+    display: contents;
+  }
+
+  .dashboard .userHeading {
+    margin: 0;
+  }
+
+  .dashboard .userDetails {
+    grid-column: 1 / -1;
+  }
+
+  .dashboard .userAvatar {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1rem;
+  }
+}
+
+.dashboard .dialog,
+.dashboard .preview {
+  z-index: 9999;
+  padding: 1rem;
+}
+
+.dashboard .contentSection div.dialog,
+.dashboard .contentSection div.preview {
+  margin: 0;
+}
+
+.dashboard .dialog > div {
+  display: flex;
+  min-width: 0;
+  max-height: calc(100dvh - 2rem);
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #334155;
+  border-radius: 0.5rem;
+  background: #1e2b3b;
+  color: #f1f5f9;
+}
+
+.dashboard .dialog > div > div:first-child:has(:is(h2, h3)) {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 1rem;
+  border-bottom: 1px solid #334155;
+  border-radius: 0;
+  background: #1e2b3b;
+}
+
+.dashboard .dialog > div > div:first-child:has(> :is(h2, h3)) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+.dashboard .dialog > div > div:first-child :is(h2, h3) {
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
+.dashboard .dialog > div > div:first-child button {
+  flex-shrink: 0;
+  padding: 0.375rem;
+  border-radius: 9999px;
+  background: #334155;
+  color: #94a3b8;
+}
+
+.dashboard .dialog > div > div:first-child button:hover {
+  background: #475569;
+  color: #f1f5f9;
+}
+
+.dashboard .dialog > div > div:first-child:has(> .dialogSubtitle) > button {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+
+.dashboard .dialog > div > div:first-child svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.dialogSubtitle {
+  grid-column: 1;
+  color: #94a3b8;
+  font-size: 0.6875rem;
+  line-height: 1rem;
+}
+
+.dashboard .dialog form {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.dashboard .dialog form > :last-child {
+  margin-top: 0;
+}
+
+.dashboard .dialog > div > div[class~="p-6"]:not(:first-child) {
+  min-height: 0;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.dashboard .dialogActions {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid #334155;
+}
+
+.dashboard .dialogActions button {
+  flex: none;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.dashboard .dialog button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.dashboard .dialog > div > .dialogActions {
+  padding: 0.75rem 1rem;
+}
+
+.dashboard .dialogActions button:not(.dangerButton):not(.dialogPrimary) {
+  background: transparent;
+  color: #cbd5e1;
+}
+
+.dashboard .dialogActions button:not(.dangerButton):not(.dialogPrimary):hover:not(:disabled) {
+  background: #334155;
+}
+
+.dashboard .dialog .dialogPrimary,
+.dashboard .dialog .dangerButton {
+  order: 1;
+  margin-left: auto;
+  background: var(--tab-accent, #4338ca);
+  color: #f1f5f9;
+}
+
+.dashboard .dialog .dialogPrimary:hover:not(:disabled) {
+  background: var(--tab-accent-hover, #4f46e5);
+}
+
+.dashboard .dialog .dangerButton {
+  background: #b91c1c;
+}
+
+.dashboard .dialog .dangerButton:hover:not(:disabled) {
+  background: #dc2626;
+}
+
+.dashboard .preview > div {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  border: 1px solid #334155;
+  border-radius: 0.5rem;
+  background: #1e2b3b;
+}
+
+.dashboard .preview > div > div {
+  border-color: #334155;
+  background: #1e2b3b;
+}

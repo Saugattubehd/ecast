@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Router from "next/router";
 import NavBar from "@/components/nav";
 import Sidebar from "@/components/Sidebar";
@@ -13,12 +13,15 @@ import { useGallery } from "@/lib/hooks/gallery";
 import { useResearch } from "@/lib/hooks/research";
 import MySubmissions from "@/components/MySubmissions";
 import { useToast } from "@/hooks/useToast";
+import { useDashboardSection } from "@/hooks/useDashboardSection";
 import { ToastContainer } from "@/components/Toast";
 import CreateNoticeModal from "@/components/modals/CreateNoticeModal";
 import CreateBlogModal from "@/components/modals/CreateBlogModal";
 import CreateProjectModal from "@/components/modals/CreateProjectModal";
 import CreateEventModal from "@/components/modals/CreateEventModal";
 import CreateGalleryModal from "@/components/modals/CreateGalleryModal";
+import { DashboardModalThemeProvider } from "@/components/modals/DashboardModalTheme";
+import DashboardSelect, { toTaskOptions } from "@/components/DashboardSelect";
 import LagAdminSection from "@/components/lag/LagAdminSection";
 import LagVerificationSection from "@/components/lag/LagVerificationSection";
 // Section Components
@@ -29,6 +32,7 @@ import ProjectsSection from "@/components/dashboard-member/sections/ProjectsSect
 import EventsSection from "@/components/dashboard-member/sections/EventsSection";
 import GallerySection from "@/components/dashboard-member/sections/GallerySection";
 import ResearchSection from "@/components/dashboard-member/sections/ResearchSection";
+import contentTabStyles from "@/components/dashboard-member/MemberContentTabs.module.css";
 // Modals
 import CreateResearchModal from "@/components/dashboard-member/modals/CreateResearchModal";
 import EditResearchModal from "@/components/dashboard-member/modals/EditResearchModal";
@@ -62,6 +66,10 @@ import {
 } from "@heroicons/react/24/solid";
 
 const base = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+const dashboardSections = [
+  "overview", "notices", "blog", "project", "event", "gallery", "research",
+  "submit", "submissions", "lag-verify",
+];
 const isImagePath = (p?: string) =>
   /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(p || "");
 
@@ -179,7 +187,11 @@ export default function MemberDashboard() {
     sidebarUser?.committee_position || ""
   );
   const [showProfileModal, setShowProfileModal] = useState(false);
-  const [activeSection, setActiveSection] = useState("overview");
+  const availableSections = useMemo(
+    () => canLagApprove ? [...dashboardSections, "lag-admin"] : dashboardSections,
+    [canLagApprove],
+  );
+  const [activeSection, setActiveSection] = useDashboardSection(availableSections);
   const [notices, setNotices] = useState<Notice[]>([]);
   const toast = useToast();
   const {
@@ -612,10 +624,14 @@ export default function MemberDashboard() {
     );
 
   return (
-    <>
+    <DashboardModalThemeProvider section={activeSection}>
       <ToastContainer toasts={toast.toasts} removeToast={toast.removeToast} />
       <NavBar />
-      <div className="md:flex md:items-start bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white min-h-screen w-full overflow-x-clip">
+      <div className={`md:flex md:items-start text-white min-h-screen w-full overflow-x-clip ${
+        ["overview", "notices", "blog", "research", "event", "gallery", "project", "submit", "submissions"].includes(activeSection)
+          ? "bg-[#111827]"
+          : "bg-gradient-to-br from-gray-900 via-black to-gray-900"
+      }`}>
         {/* Sidebar */}
         <Sidebar
           expanded={!sidebarCollapsed}
@@ -757,7 +773,12 @@ export default function MemberDashboard() {
 
         {/* Main Content */}
         <div
-          className="min-w-0 flex-1 ml-0 p-4 md:p-6 transition-all duration-300"
+          className={`min-w-0 flex-1 ml-0 p-4 md:p-6 transition-all duration-300 ${
+            ["notices", "blog", "research", "event", "gallery", "project", "submit", "submissions"].includes(activeSection)
+              ? contentTabStyles.memberContentTabs
+              : ""
+          }`}
+          data-content-section={activeSection}
         >
           {/* Overview Section */}
           {activeSection === "overview" && (
@@ -775,10 +796,10 @@ export default function MemberDashboard() {
 
           {/* Submit Task Section */}
           {activeSection === "submit" && (
-            <div className="max-w-3xl mx-auto animate-fade-in">
-              <div className="mb-8">
-                <h1 className="text-2xl font-bold mb-3 flex items-center gap-3 bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
-                  <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-cyan-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/30">
+            <div className={`${contentTabStyles.section} ${contentTabStyles.taskSection} max-w-3xl mx-auto animate-fade-in`}>
+              <div className={`${contentTabStyles.header} mb-8`}>
+                <h1 className={`${contentTabStyles.title} text-2xl font-bold mb-3 flex items-center gap-3 bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent`}>
+                  <div className={`${contentTabStyles.titleIcon} w-12 h-12 bg-gradient-to-br from-blue-600 to-cyan-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/30`}>
                     <PaperAirplaneIcon className="w-7 h-7 text-white" />
                   </div>
                   Submit Task
@@ -811,102 +832,105 @@ export default function MemberDashboard() {
                     setSubFile(null);
                   } catch (err: any) {
                     setSubMsg(
-                      `Submission failed${
-                        err?.message ? ": " + err.message : ""
+                      `Submission failed${err?.message ? ": " + err.message : ""
                       }`
                     );
                   } finally {
                     setIsSubmitting(false);
                   }
                 }}
-                className="bg-gradient-to-br from-gray-800/60 via-gray-800/40 to-gray-900/60 backdrop-blur-xl p-10 rounded-3xl border border-gray-700/50 shadow-2xl space-y-6"
+                className={`${contentTabStyles.panel} ${contentTabStyles.taskForm} bg-gradient-to-br from-gray-800/60 via-gray-800/40 to-gray-900/60 backdrop-blur-xl p-10 rounded-3xl border border-gray-700/50 shadow-2xl`}
               >
-                {subMsg && (
-                  <div
-                    className={`p-5 rounded-2xl font-medium text-sm flex items-center gap-3 ${
-                      subMsg.includes("fail")
-                        ? "bg-red-900/30 border border-red-500/50 text-red-300"
-                        : "bg-green-900/30 border border-green-500/50 text-green-300"
-                    }`}
-                  >
-                    {subMsg.includes("fail") ? (
-                      <XCircleIcon className="w-6 h-6" />
-                    ) : (
-                      <CheckCircleIcon className="w-6 h-6" />
-                    )}
-                    {subMsg}
-                  </div>
-                )}
-                <div className="space-y-2">
-                  <label className="block text-xs font-semibold text-gray-300 flex items-center gap-2">
-                    <ClipboardDocumentCheckIcon className="w-5 h-5 text-blue-400" />
-                    Select Task
-                  </label>
-                  <select
-                    className="w-full p-4 bg-gray-900/80 border border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 hover:border-blue-500/50 font-medium"
-                    value={selTask}
-                    onChange={(e) => setSelTask(e.target.value)}
-                    required
-                  >
-                    <option value="">Choose a task to submit...</option>
-                    {tasks
-                      .filter((t: any) => t.status !== "CLOSED")
-                      .map((t: any) => (
-                        <option key={t.id} value={t.id}>
-                          {t.title}
-                        </option>
-                      ))}
-                  </select>
-                </div>
-                <div className="space-y-2">
-                  <label className="block text-xs font-semibold text-gray-300 flex items-center gap-2">
-                    <DocumentTextIcon className="w-5 h-5 text-blue-400" />
-                    Submission Notes
-                  </label>
-                  <textarea
-                    className="w-full p-4 bg-gray-900/80 border border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 hover:border-blue-500/50 resize-none text-sm font-medium"
-                    rows={5}
-                    placeholder="Add details about your submission, challenges faced, or any notes for reviewers..."
-                    value={subText}
-                    onChange={(e) => setSubText(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="block text-xs font-semibold text-gray-300 flex items-center gap-2">
-                    <ArrowUpTrayIcon className="w-5 h-5 text-blue-400" />
-                    Attachment{" "}
-                    {subFile && (
-                      <span className="text-green-400 text-xs">
-                        ({subFile.name})
-                      </span>
-                    )}
-                  </label>
-                  <div className="relative">
-                    <input
-                      key={subFile ? "has-subfile" : "no-subfile"}
-                      type="file"
-                      onChange={(e) => setSubFile(e.target.files?.[0] || null)}
-                      className="w-full p-4 bg-gray-900/80 border-2 border-dashed border-gray-700 rounded-xl hover:border-blue-500/50 transition-all duration-300 file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:bg-gradient-to-r file:from-blue-600 file:to-cyan-600 file:text-white file:font-semibold hover:file:from-blue-700 hover:file:to-cyan-700 file:shadow-lg file:transition-all cursor-pointer"
+                <div className={contentTabStyles.taskFields}>
+                  {subMsg && (
+                    <div
+                      role="status"
+                      className={`${contentTabStyles.taskFeedback} p-5 rounded-2xl font-medium text-sm flex items-center gap-3 ${                      subMsg === "Submitted for review"
+                        ? "bg-green-900/30 border border-green-500/50 text-green-300"
+                        : "bg-red-900/30 border border-red-500/50 text-red-300"
+                        }`}
+                    >
+                      {subMsg === "Submitted for review" ? (
+                        <CheckCircleIcon className="w-6 h-6" />
+                      ) : (
+                        <XCircleIcon className="w-6 h-6" />
+                      )}
+                      {subMsg}
+                    </div>
+                  )}
+                  <div className="space-y-2">
+                    <label
+                      id="member-task-select-label"
+                      className="text-xs font-semibold text-gray-300 flex items-center gap-2"
+                    >
+                      <ClipboardDocumentCheckIcon className="w-5 h-5 text-blue-400" />
+                      Select Task
+                    </label>
+                    <DashboardSelect
+                      labelId="member-task-select-label"
+                      value={selTask}
+                      onChange={setSelTask}
+                      options={toTaskOptions(
+                        tasks.filter((t: any) => t.status !== "CLOSED")
+                      )}
+                      placeholder="Choose a task to submit..."
+                      emptyText="No tasks assigned yet"
+                      searchPlaceholder="Search tasks..."
+                      required
                     />
                   </div>
+                  <div className="space-y-2">
+                    <label className="text-xs font-semibold text-gray-300 flex items-center gap-2">
+                      <DocumentTextIcon className="w-5 h-5 text-blue-400" />
+                      Submission Notes
+                    </label>
+                    <textarea
+                      className="w-full p-4 bg-gray-900/80 border border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 hover:border-blue-500/50 resize-none text-sm font-medium"
+                      rows={5}
+                      placeholder="Add details about your submission, challenges faced, or any notes for reviewers..."
+                      value={subText}
+                      onChange={(e) => setSubText(e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-xs font-semibold text-gray-300 flex items-center gap-2">
+                      <ArrowUpTrayIcon className="w-5 h-5 text-blue-400" />
+                      Attachment{" "}
+                      {subFile && (
+                        <span className="text-green-400 text-xs">
+                          ({subFile.name})
+                        </span>
+                      )}
+                    </label>
+                    <div className="relative">
+                      <input
+                        key={subFile ? "has-subfile" : "no-subfile"}
+                        type="file"
+                        onChange={(e) => setSubFile(e.target.files?.[0] || null)}
+                        className="w-full p-4 bg-gray-900/80 border-2 border-dashed border-gray-700 rounded-xl hover:border-blue-500/50 transition-all duration-300 file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:bg-gradient-to-r file:from-blue-600 file:to-cyan-600 file:text-white file:font-semibold hover:file:from-blue-700 hover:file:to-cyan-700 file:shadow-lg file:transition-all cursor-pointer"
+                      />
+                    </div>
+                  </div>
                 </div>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full bg-gradient-to-r from-blue-600 via-blue-700 to-cyan-600 hover:from-blue-700 hover:via-blue-800 hover:to-cyan-700 p-5 rounded-xl font-bold text-base shadow-2xl hover:shadow-blue-500/30 transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-3 group disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <div className="w-6 h-6 border-3 border-white/30 border-t-white rounded-full animate-spin"></div>
-                      Submitting...
-                    </>
-                  ) : (
-                    <>
-                      <PaperAirplaneIcon className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
-                      Submit Task
-                    </>
-                  )}
-                </button>
+                <div className={contentTabStyles.taskActions}>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className={`${contentTabStyles.primaryButton} w-full bg-gradient-to-r from-blue-600 via-blue-700 to-cyan-600 hover:from-blue-700 hover:via-blue-800 hover:to-cyan-700 p-5 rounded-xl font-bold text-base shadow-2xl hover:shadow-blue-500/30 transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-3 group disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100`}
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <div className="w-6 h-6 border-3 border-white/30 border-t-white rounded-full animate-spin"></div>
+                        Submitting...
+                      </>
+                    ) : (
+                      <>
+                        <PaperAirplaneIcon className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
+                        Submit Task
+                      </>
+                    )}
+                  </button>
+                </div>
               </form>
             </div>
           )}
@@ -914,14 +938,6 @@ export default function MemberDashboard() {
           {/* My Submissions */}
           {activeSection === "submissions" && (
             <div className="animate-fade-in">
-              <div className="mb-8">
-                <h1 className="text-2xl font-bold mb-3 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-                  My Submissions
-                </h1>
-                <p className="text-gray-400 text-sm">
-                  Track all your submissions and their status
-                </p>
-              </div>
               <MySubmissions role={"MEMBER"} showTasks={true} />
             </div>
           )}
@@ -1172,6 +1188,6 @@ export default function MemberDashboard() {
         />
       </div>
       <Footer />
-    </>
+    </DashboardModalThemeProvider>
   );
 }

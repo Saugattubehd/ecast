@@ -4,6 +4,8 @@ import {
   PencilSquareIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
+import { useDashboardModalTheme } from "@/components/modals/DashboardModalTheme";
+import styles from "@/components/modals/DashboardModalTheme.module.css";
 
 export const labelClass =
   "block text-xs font-bold text-slate-300 uppercase tracking-wider";
@@ -23,6 +25,7 @@ export const fileClass = (error?: unknown) =>
 
 interface EditModalShellProps {
   title: string;
+  description?: string;
   onClose: () => void;
   onSubmit: (e: React.FormEvent) => void;
   isSubmitting: boolean;
@@ -32,41 +35,52 @@ interface EditModalShellProps {
 
 export default function EditModalShell({
   title,
+  description,
   onClose,
   onSubmit,
   isSubmitting,
   wide = false,
   children,
 }: EditModalShellProps) {
+  const theme = useDashboardModalTheme();
   // Portal to body so the navbar can't cover the modal.
   return createPortal(
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[9999] p-4">
+    <div
+      className={`${theme.className} fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[9999] p-4`}
+      data-content-section={theme.section}
+    >
       <div
-        className={`bg-slate-800 border border-slate-600 rounded-xl shadow-2xl w-full max-h-[90vh] flex flex-col overflow-hidden ${
-          wide ? "max-w-3xl" : "max-w-xl"
-        }`}
+        className={`${styles.panel} bg-slate-800 border border-slate-600 rounded-xl shadow-2xl w-full max-h-[90vh] flex flex-col overflow-hidden ${wide ? "max-w-3xl" : "max-w-xl"
+          }`}
       >
-        <div className="shrink-0 border-b border-slate-600 p-4 flex items-center justify-between">
-          <h2 className="font-bold text-base flex items-center gap-2 text-white">
-            <PencilSquareIcon className="w-4 h-4 text-blue-400" />
-            {title}
-          </h2>
+        <div className={`${styles.header} shrink-0 border-b border-slate-600 p-4 flex items-center justify-between`}>
+          <div className={styles.heading}>
+            <h2 className={`${styles.title} font-bold text-base flex items-center gap-2 text-white`}>
+              <PencilSquareIcon className="w-4 h-4 text-blue-400" />
+              {title}
+            </h2>
+            {theme.section && (
+              <p className={styles.subtitle}>
+                {description || "Review and update your submission details."}
+              </p>
+            )}
+          </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="p-1.5 text-gray-400 hover:text-white hover:bg-slate-700 rounded-lg transition-colors"
+            className={`${styles.closeButton} p-1.5 text-gray-400 hover:text-white hover:bg-slate-700 rounded-lg transition-colors`}
           >
             <XMarkIcon className="w-4 h-4" />
           </button>
         </div>
 
         <form onSubmit={onSubmit} className="min-h-0 flex flex-col">
-          <div className="min-h-0 overflow-y-auto custom-scrollbar p-6 space-y-4">
+          <div className={`${styles.body} min-h-0 overflow-y-auto custom-scrollbar p-6 space-y-4`}>
             {children}
           </div>
 
-          <div className="shrink-0 border-t border-slate-600 p-4 flex gap-3">
+          <div className={`${styles.actions} shrink-0 border-t border-slate-600 p-4 flex gap-3`}>
             <button
               type="button"
               onClick={onClose}

@@ -6,6 +6,7 @@ import {
   PencilIcon,
   TrashIcon,
 } from "@heroicons/react/24/outline";
+import styles from "../MemberContentTabs.module.css";
 
 interface ProjectsSectionProps {
   myProjects: any[];
@@ -21,12 +22,12 @@ export default function ProjectsSection({
   onDeleteClick,
 }: ProjectsSectionProps) {
   return (
-    <div className="animate-fade-in">
+    <div className={`${styles.section} animate-fade-in`}>
       {/* Header with Create Button */}
-      <div className="mb-8 flex items-center justify-between">
+      <div className={`${styles.header} mb-8 flex items-center justify-between`}>
         <div>
-          <h1 className="text-2xl font-bold mb-3 flex items-center gap-3 bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
-            <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-cyan-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/30">
+          <h1 className={`${styles.title} text-2xl font-bold mb-3 flex items-center gap-3 bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent`}>
+            <div className={`${styles.titleIcon} w-12 h-12 bg-gradient-to-br from-blue-600 to-cyan-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/30`}>
               <FolderIcon className="w-7 h-7 text-white" />
             </div>
             My Projects
@@ -37,7 +38,7 @@ export default function ProjectsSection({
         </div>
         <button
           onClick={onCreateClick}
-          className="bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 px-6 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg hover:shadow-blue-500/30 transition-all duration-300 hover:scale-105"
+          className={`${styles.primaryButton} bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 px-6 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg hover:shadow-blue-500/30 transition-all duration-300 hover:scale-105`}
         >
           <PlusIcon className="w-5 h-5" />
           Create Project
@@ -45,19 +46,19 @@ export default function ProjectsSection({
       </div>
 
       {/* My Projects List */}
-      <div className="bg-gradient-to-br from-gray-800/60 via-gray-800/40 to-gray-900/60 backdrop-blur-xl p-8 rounded-3xl border border-gray-700/50 shadow-2xl">
+      <div className={`${styles.panel} bg-gradient-to-br from-gray-800/60 via-gray-800/40 to-gray-900/60 backdrop-blur-xl p-8 rounded-3xl border border-gray-700/50 shadow-2xl`}>
         {myProjects.length === 0 ? (
-          <div className="text-center py-16">
-            <FolderIcon className="w-20 h-20 text-gray-600 mx-auto mb-6" />
-            <p className="text-gray-400 text-lg font-semibold mb-2">
+          <div className={`${styles.emptyState} text-center py-16`}>
+            <FolderIcon className={`${styles.emptyIcon} w-20 h-20 text-gray-600 mx-auto mb-6`} />
+            <p className={`${styles.emptyTitle} text-gray-400 text-lg font-semibold mb-2`}>
               No projects created yet
             </p>
-            <p className="text-gray-500 text-xs mb-6">
+            <p className={`${styles.emptyDescription} text-gray-500 text-xs mb-6`}>
               Create your first project to showcase your work
             </p>
             <button
               onClick={onCreateClick}
-              className="bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 px-6 py-3 rounded-xl font-bold inline-flex items-center gap-2 shadow-lg transition-all duration-300"
+              className={`${styles.primaryButton} bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 px-6 py-3 rounded-xl font-bold inline-flex items-center gap-2 shadow-lg transition-all duration-300`}
             >
               <PlusIcon className="w-5 h-5" />
               Create Your First Project
@@ -72,9 +73,9 @@ export default function ProjectsSection({
             {myProjects.map((p: any) => (
               <div
                 key={p.id}
-                className="group bg-gradient-to-r from-gray-900/60 to-gray-800/60 p-6 rounded-2xl border border-gray-700/50 hover:border-blue-500/30 transition-all duration-300"
+                className={`${styles.contentCard} group bg-gradient-to-r from-gray-900/60 to-gray-800/60 p-6 rounded-2xl border border-gray-700/50 hover:border-blue-500/30 transition-all duration-300`}
               >
-                <div className="flex items-start gap-4">
+                <div className={`${styles.cardBody} flex items-start gap-4`}>
                   {p.image && (
                     <div className="w-32 h-24 flex-shrink-0">
                       <img
@@ -84,7 +85,7 @@ export default function ProjectsSection({
                       />
                     </div>
                   )}
-                  <div className="flex-1 min-w-0">
+                  <div className={`${styles.cardContent} flex-1 min-w-0`}>
                     <h4 className="font-bold text-sm text-white mb-2">
                       {p.title}
                     </h4>
@@ -107,7 +108,7 @@ export default function ProjectsSection({
                       </span>
                     </div>
                     {(p.repo_link || p.live_link) && (
-                      <div className="flex gap-3 mt-2">
+                      <div className={`${styles.links} flex gap-3 mt-2`}>
                         {p.repo_link && (
                           <a
                             href={p.repo_link}
@@ -136,7 +137,7 @@ export default function ProjectsSection({
 
                   {/* Action buttons - show only for pending projects */}
                   {p.status === "PENDING" && (onEditClick || onDeleteClick) && (
-                    <div className="flex gap-2 ml-auto">
+                    <div className={`${styles.cardActions} flex gap-2 ml-auto`}>
                       {onEditClick && (
                         <button
                           onClick={() => onEditClick(p)}

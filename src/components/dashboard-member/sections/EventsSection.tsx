@@ -8,6 +8,7 @@ import {
   TrashIcon,
 } from "@heroicons/react/24/outline";
 import EditEventModal from "../modals/EditEventModal";
+import styles from "../MemberContentTabs.module.css";
 
 interface EventsSectionProps {
   myEvents: any[];
@@ -75,12 +76,12 @@ export default function EventsSection({
   };
 
   return (
-    <div className="animate-fade-in">
+    <div className={`${styles.section} animate-fade-in`}>
       {/* Header with Create Button */}
-      <div className="mb-8 flex items-center justify-between">
+      <div className={`${styles.header} mb-8 flex items-center justify-between`}>
         <div>
-          <h1 className="text-2xl font-bold mb-3 flex items-center gap-3 bg-gradient-to-r from-emerald-400 to-green-400 bg-clip-text text-transparent">
-            <div className="w-12 h-12 bg-gradient-to-br from-emerald-600 to-green-600 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/30">
+          <h1 className={`${styles.title} text-2xl font-bold mb-3 flex items-center gap-3 bg-gradient-to-r from-emerald-400 to-green-400 bg-clip-text text-transparent`}>
+            <div className={`${styles.titleIcon} w-12 h-12 bg-gradient-to-br from-emerald-600 to-green-600 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/30`}>
               <CalendarIcon className="w-7 h-7 text-white" />
             </div>
             My Events
@@ -91,7 +92,7 @@ export default function EventsSection({
         </div>
         <button
           onClick={onCreateClick}
-          className="bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 px-6 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg hover:shadow-emerald-500/30 transition-all duration-300 hover:scale-105"
+          className={`${styles.primaryButton} bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 px-6 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg hover:shadow-emerald-500/30 transition-all duration-300 hover:scale-105`}
         >
           <PlusIcon className="w-5 h-5" />
           Create Event
@@ -99,19 +100,19 @@ export default function EventsSection({
       </div>
 
       {/* My Events List */}
-      <div className="bg-gradient-to-br from-gray-800/60 via-gray-800/40 to-gray-900/60 backdrop-blur-xl p-8 rounded-3xl border border-gray-700/50 shadow-2xl">
+      <div className={`${styles.panel} bg-gradient-to-br from-gray-800/60 via-gray-800/40 to-gray-900/60 backdrop-blur-xl p-8 rounded-3xl border border-gray-700/50 shadow-2xl`}>
         {myEvents.length === 0 ? (
-          <div className="text-center py-16">
-            <CalendarIcon className="w-20 h-20 text-gray-600 mx-auto mb-6" />
-            <p className="text-gray-400 text-lg font-semibold mb-2">
+          <div className={`${styles.emptyState} text-center py-16`}>
+            <CalendarIcon className={`${styles.emptyIcon} w-20 h-20 text-gray-600 mx-auto mb-6`} />
+            <p className={`${styles.emptyTitle} text-gray-400 text-lg font-semibold mb-2`}>
               No events created yet
             </p>
-            <p className="text-gray-500 text-xs mb-6">
+            <p className={`${styles.emptyDescription} text-gray-500 text-xs mb-6`}>
               Create your first event to engage with the community
             </p>
             <button
               onClick={onCreateClick}
-              className="bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 px-6 py-3 rounded-xl font-bold inline-flex items-center gap-2 shadow-lg transition-all duration-300"
+              className={`${styles.primaryButton} bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 px-6 py-3 rounded-xl font-bold inline-flex items-center gap-2 shadow-lg transition-all duration-300`}
             >
               <PlusIcon className="w-5 h-5" />
               Create Your First Event
@@ -126,9 +127,9 @@ export default function EventsSection({
             {myEvents.map((e: any) => (
               <div
                 key={e.id}
-                className="group bg-gradient-to-r from-gray-900/60 to-gray-800/60 p-6 rounded-2xl border border-gray-700/50 hover:border-emerald-500/30 transition-all duration-300"
+                className={`${styles.contentCard} group bg-gradient-to-r from-gray-900/60 to-gray-800/60 p-6 rounded-2xl border border-gray-700/50 hover:border-emerald-500/30 transition-all duration-300`}
               >
-                <div className="flex items-start gap-4">
+                <div className={`${styles.cardBody} flex items-start gap-4`}>
                   {e.image && (
                     <div className="w-32 h-24 flex-shrink-0">
                       <img
@@ -138,13 +139,13 @@ export default function EventsSection({
                       />
                     </div>
                   )}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-3 mb-2">
+                  <div className={`${styles.cardContent} flex-1 min-w-0`}>
+                    <div className={`${styles.cardHeading} flex items-start justify-between gap-3 mb-2`}>
                       <h4 className="font-bold text-sm text-white flex-1">
                         {e.title}
                       </h4>
                       {canEdit(e) && (
-                        <div className="flex gap-2">
+                        <div className={`${styles.cardActions} flex gap-2`}>
                           <button
                             onClick={() => handleEditClick(e)}
                             className="p-2 hover:bg-emerald-600/20 rounded-lg transition-colors group/btn"
@@ -224,7 +225,7 @@ export default function EventsSection({
                           href={e.form_link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 rounded-lg text-white font-semibold text-sm transition-all duration-300 hover:scale-105 shadow-lg"
+                          className={`${styles.primaryButton} inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 rounded-lg text-white font-semibold text-sm transition-all duration-300 hover:scale-105 shadow-lg`}
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"

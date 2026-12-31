@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import dashboardStyles from "./AdminDashboard.module.css";
+import { ModalFormFields, ModalFormActions } from "@/components/modals/ModalFormLayout";
 import { useProjects } from "@/lib/hooks/projects";
 import { useToast } from "@/hooks/useToast";
 import {
@@ -200,7 +202,7 @@ export default function ProjectsCrud({
   };
 
   return (
-    <div className="space-y-6">
+    <div className={`${dashboardStyles.contentSection} space-y-6`}>
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold">Projects</h1>
         <button
@@ -247,9 +249,8 @@ export default function ProjectsCrud({
                   const imgUrl =
                     p.image && p.image.startsWith("http")
                       ? p.image
-                      : `${process.env.NEXT_PUBLIC_BACKEND_URL || ""}${
-                          p.image || ""
-                        }`;
+                      : `${process.env.NEXT_PUBLIC_BACKEND_URL || ""}${p.image || ""
+                      }`;
                   return (
                     <tr
                       key={p.id}
@@ -288,13 +289,12 @@ export default function ProjectsCrud({
                       </td>
                       <td className="p-4">
                         <span
-                          className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                            p.status === "APPROVED"
+                          className={`px-3 py-1 rounded-full text-xs font-semibold ${p.status === "APPROVED"
                               ? "bg-green-900/50 text-green-300"
                               : p.status === "PENDING"
-                              ? "bg-yellow-900/50 text-yellow-300"
-                              : "bg-red-900/50 text-red-300"
-                          }`}
+                                ? "bg-yellow-900/50 text-yellow-300"
+                                : "bg-red-900/50 text-red-300"
+                            }`}
                         >
                           {p.status}
                         </span>
@@ -420,13 +420,14 @@ export default function ProjectsCrud({
 
       {/* Create Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className={`${dashboardStyles.dialog} fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4`}>
           <div className="bg-[#1a1f3a] rounded-2xl border border-gray-700 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="bg-[#252b47] px-6 py-4 flex items-center justify-between sticky top-0 z-10">
               <h3 className="text-xl font-bold text-white flex items-center gap-2">
                 <FolderIcon className="w-6 h-6 text-green-400" /> Create New
                 Project
               </h3>
+              <p className={dashboardStyles.dialogSubtitle}>Showcase a project and its supporting links.</p>
               <button
                 onClick={() => setShowCreateModal(false)}
                 className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
@@ -435,85 +436,89 @@ export default function ProjectsCrud({
               </button>
             </div>
             <form onSubmit={onCreate} className="p-6 space-y-4">
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Title *
-                  </label>
-                  <input
-                    type="text"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    required
-                  />
+              <ModalFormFields>
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Title *
+                    </label>
+                    <input
+                      type="text"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Description *
+                    </label>
+                    <textarea
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white resize-none"
+                      rows={4}
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Repository Link (optional)
+                    </label>
+                    <input
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                      value={repoLink}
+                      onChange={(e) => setRepoLink(e.target.value)}
+                      placeholder="https://github.com/username/repo"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Live Link (optional)
+                    </label>
+                    <input
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                      value={liveLink}
+                      onChange={(e) => setLiveLink(e.target.value)}
+                      placeholder="https://your-project-demo.com"
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Project Image (optional)
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => setImage(e.target.files?.[0] || null)}
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:cursor-pointer hover:file:bg-blue-700"
+                    />
+                    <p className="text-xs text-gray-400 mt-1">
+                      Supported: JPG, PNG, GIF, WebP, BMP, SVG (Max: 5MB)
+                    </p>
+                  </div>
                 </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Description *
-                  </label>
-                  <textarea
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white resize-none"
-                    rows={4}
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    required
-                  />
+              </ModalFormFields>
+              <ModalFormActions>
+                <div className="flex gap-3 pt-4">
+                  <button
+                    type="submit"
+                    disabled={isCreating}
+                    className="flex-1 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 disabled:from-gray-600 disabled:to-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all shadow-lg"
+                  >
+                    {isCreating ? "Creating..." : "Create Project"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateModal(false)}
+                    disabled={isCreating}
+                    className="px-6 py-3 rounded-xl border-2 border-gray-600 text-gray-300 hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold"
+                  >
+                    Cancel
+                  </button>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Repository Link (optional)
-                  </label>
-                  <input
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                    value={repoLink}
-                    onChange={(e) => setRepoLink(e.target.value)}
-                    placeholder="https://github.com/username/repo"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Live Link (optional)
-                  </label>
-                  <input
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                    value={liveLink}
-                    onChange={(e) => setLiveLink(e.target.value)}
-                    placeholder="https://your-project-demo.com"
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Project Image (optional)
-                  </label>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => setImage(e.target.files?.[0] || null)}
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:cursor-pointer hover:file:bg-blue-700"
-                  />
-                  <p className="text-xs text-gray-400 mt-1">
-                    Supported: JPG, PNG, GIF, WebP, BMP, SVG (Max: 5MB)
-                  </p>
-                </div>
-              </div>
-              <div className="flex gap-3 pt-4">
-                <button
-                  type="submit"
-                  disabled={isCreating}
-                  className="flex-1 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 disabled:from-gray-600 disabled:to-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all shadow-lg"
-                >
-                  {isCreating ? "Creating..." : "Create Project"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowCreateModal(false)}
-                  disabled={isCreating}
-                  className="px-6 py-3 rounded-xl border-2 border-gray-600 text-gray-300 hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold"
-                >
-                  Cancel
-                </button>
-              </div>
+              </ModalFormActions>
             </form>
           </div>
         </div>
@@ -521,13 +526,14 @@ export default function ProjectsCrud({
 
       {/* Edit Modal and Delete Modal (copied logic from admin) */}
       {showEditModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className={`${dashboardStyles.dialog} fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4`}>
           <div className="bg-[#1a1f3a] rounded-2xl border border-gray-700 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="bg-[#252b47] px-6 py-4 flex items-center justify-between sticky top-0 z-10">
               <h3 className="text-xl font-bold text-white flex items-center gap-2">
                 <PencilSquareIcon className="w-6 h-6 text-blue-400" /> Edit
                 Project
               </h3>
+              <p className={dashboardStyles.dialogSubtitle}>Review and update the project details.</p>
               <button
                 onClick={() => setShowEditModal(false)}
                 className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
@@ -536,95 +542,99 @@ export default function ProjectsCrud({
               </button>
             </div>
             <form onSubmit={doEdit} className="p-6 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Title *
-                </label>
-                <input
-                  type="text"
-                  className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                  value={editTitle}
-                  onChange={(e) => setEditTitle(e.target.value)}
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Description *
-                </label>
-                <textarea
-                  className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white resize-none"
-                  rows={4}
-                  value={editDescription}
-                  onChange={(e) => setEditDescription(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="grid md:grid-cols-2 gap-4">
+              <ModalFormFields>
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Repository Link (optional)
+                    Title *
                   </label>
                   <input
+                    type="text"
                     className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                    value={editRepoLink}
-                    onChange={(e) => setEditRepoLink(e.target.value)}
-                    placeholder="https://github.com/username/repo"
+                    value={editTitle}
+                    onChange={(e) => setEditTitle(e.target.value)}
+                    required
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Live Link (optional)
+                    Description *
                   </label>
-                  <input
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                    value={editLiveLink}
-                    onChange={(e) => setEditLiveLink(e.target.value)}
-                    placeholder="https://your-project-demo.com"
+                  <textarea
+                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white resize-none"
+                    rows={4}
+                    value={editDescription}
+                    onChange={(e) => setEditDescription(e.target.value)}
+                    required
                   />
                 </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Project Image (optional)
-                </label>
-                {currentImageUrl && !editImage && (
-                  <div className="mb-2">
-                    <img
-                      src={currentImageUrl}
-                      alt="Current"
-                      className="w-32 h-32 object-cover rounded-lg"
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Repository Link (optional)
+                    </label>
+                    <input
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                      value={editRepoLink}
+                      onChange={(e) => setEditRepoLink(e.target.value)}
+                      placeholder="https://github.com/username/repo"
                     />
-                    <p className="text-sm text-gray-400 mt-1">Current image</p>
                   </div>
-                )}
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => setEditImage(e.target.files?.[0] || null)}
-                  className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:cursor-pointer hover:file:bg-blue-700"
-                />
-                <p className="text-xs text-gray-400 mt-1">
-                  Supported: JPG, PNG, GIF, WebP, BMP, SVG (Max: 5MB)
-                </p>
-              </div>
-              <div className="flex gap-3 pt-4">
-                <button
-                  type="submit"
-                  disabled={isUpdating}
-                  className="flex-1 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 disabled:from-gray-600 disabled:to-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all shadow-lg"
-                >
-                  {isUpdating ? "Updating..." : "Update Project"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowEditModal(false)}
-                  disabled={isUpdating}
-                  className="px-6 py-3 rounded-xl border-2 border-gray-600 text-gray-300 hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold"
-                >
-                  Cancel
-                </button>
-              </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Live Link (optional)
+                    </label>
+                    <input
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                      value={editLiveLink}
+                      onChange={(e) => setEditLiveLink(e.target.value)}
+                      placeholder="https://your-project-demo.com"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Project Image (optional)
+                  </label>
+                  {currentImageUrl && !editImage && (
+                    <div className="mb-2">
+                      <img
+                        src={currentImageUrl}
+                        alt="Current"
+                        className="w-32 h-32 object-cover rounded-lg"
+                      />
+                      <p className="text-sm text-gray-400 mt-1">Current image</p>
+                    </div>
+                  )}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => setEditImage(e.target.files?.[0] || null)}
+                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:cursor-pointer hover:file:bg-blue-700"
+                  />
+                  <p className="text-xs text-gray-400 mt-1">
+                    Supported: JPG, PNG, GIF, WebP, BMP, SVG (Max: 5MB)
+                  </p>
+                </div>
+              </ModalFormFields>
+              <ModalFormActions>
+                <div className="flex gap-3 pt-4">
+                  <button
+                    type="submit"
+                    disabled={isUpdating}
+                    className="flex-1 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 disabled:from-gray-600 disabled:to-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all shadow-lg"
+                  >
+                    {isUpdating ? "Updating..." : "Update Project"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowEditModal(false)}
+                    disabled={isUpdating}
+                    className="px-6 py-3 rounded-xl border-2 border-gray-600 text-gray-300 hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </ModalFormActions>
             </form>
           </div>
         </div>
@@ -632,7 +642,7 @@ export default function ProjectsCrud({
 
       {showDeleteModal && selectedProject && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4"
+          className={`${dashboardStyles.dialog} fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4`}
           onClick={() => setShowDeleteModal(false)}
         >
           <div
@@ -655,11 +665,11 @@ export default function ProjectsCrud({
               <p className="text-sm text-gray-400">
                 This action cannot be undone.
               </p>
-              <div className="flex gap-3 pt-2">
+              <div className={`${dashboardStyles.dialogActions} flex gap-3 pt-2`}>
                 <button
                   onClick={onDelete}
                   disabled={isDeleting}
-                  className="flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all shadow-lg"
+                  className={`${dashboardStyles.dangerButton} flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all shadow-lg`}
                 >
                   {isDeleting ? "Deleting..." : "Delete"}
                 </button>
@@ -679,7 +689,7 @@ export default function ProjectsCrud({
       {/* Preview */}
       {previewProject && (
         <div
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          className={`${dashboardStyles.preview} fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4`}
           onClick={() => setPreviewProject(null)}
         >
           <div className="max-w-md w-full" onClick={(e) => e.stopPropagation()}>

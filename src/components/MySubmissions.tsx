@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import styles from "./MySubmissions.module.css";
+import contentStyles from "./dashboard-member/MemberContentTabs.module.css";
 import { useBlogs } from "@/lib/hooks/blogs";
 import { useNotices } from "@/lib/hooks/notices";
 import { useProjects } from "@/lib/hooks/projects";
@@ -142,24 +144,28 @@ export default function MySubmissions({ role, showTasks = true }: Props) {
     taskSubs.length;
 
   return (
-    <div className="space-y-6">
+    <div className={`${contentStyles.memberContentTabs} ${styles.submissions} space-y-5`}>
       {/* Header with Filters */}
-      <div className="bg-gradient-to-br from-gray-800/60 via-gray-800/40 to-gray-900/60 backdrop-blur-xl p-6 rounded-2xl border border-gray-700/50 shadow-xl">
+      <div className={`${contentStyles.panel} ${styles.header} bg-gradient-to-br from-gray-800/60 via-gray-800/40 to-gray-900/60 backdrop-blur-xl p-6 rounded-2xl border border-gray-700/50 shadow-xl`}>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-white mb-1">
+            <h1 className={`${contentStyles.title} text-xl font-bold text-white mb-1`}>
               My Submissions
-            </h2>
+            </h1>
+            <p className="text-sm text-slate-400 mb-2">
+              Track all your submissions and their status
+            </p>
             <p className="text-xs text-gray-400">
               Total: {totalSubmissions} submission
               {totalSubmissions !== 1 ? "s" : ""}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Submission status">
             <span className="text-xs text-gray-400 mr-1">Filter:</span>
             <button
               onClick={() => setStatus("PENDING")}
-              className={`px-4 py-2 rounded-xl transition-all duration-300 font-semibold text-xs ${
+              aria-pressed={status === "PENDING"}
+              className={`${styles.filterButton} px-4 py-2 rounded-xl transition-all duration-300 font-semibold text-xs ${
                 status === "PENDING"
                   ? "bg-yellow-600/30 text-yellow-200 border-2 border-yellow-500/50 shadow-lg"
                   : "bg-gray-800/50 text-gray-300 hover:bg-gray-700/50 border border-gray-700"
@@ -170,7 +176,8 @@ export default function MySubmissions({ role, showTasks = true }: Props) {
             </button>
             <button
               onClick={() => setStatus("APPROVED")}
-              className={`px-4 py-2 rounded-xl transition-all duration-300 font-semibold text-xs ${
+              aria-pressed={status === "APPROVED"}
+              className={`${styles.filterButton} px-4 py-2 rounded-xl transition-all duration-300 font-semibold text-xs ${
                 status === "APPROVED"
                   ? "bg-green-600/30 text-green-200 border-2 border-green-500/50 shadow-lg"
                   : "bg-gray-800/50 text-gray-300 hover:bg-gray-700/50 border border-gray-700"
@@ -181,7 +188,8 @@ export default function MySubmissions({ role, showTasks = true }: Props) {
             </button>
             <button
               onClick={() => setStatus("REJECTED")}
-              className={`px-4 py-2 rounded-xl transition-all duration-300 font-semibold text-xs ${
+              aria-pressed={status === "REJECTED"}
+              className={`${styles.filterButton} px-4 py-2 rounded-xl transition-all duration-300 font-semibold text-xs ${
                 status === "REJECTED"
                   ? "bg-red-600/30 text-red-200 border-2 border-red-500/50 shadow-lg"
                   : "bg-gray-800/50 text-gray-300 hover:bg-gray-700/50 border border-gray-700"
@@ -196,14 +204,14 @@ export default function MySubmissions({ role, showTasks = true }: Props) {
 
       {/* Empty State */}
       {totalSubmissions === 0 && (
-        <div className="bg-gradient-to-br from-gray-800/60 via-gray-800/40 to-gray-900/60 backdrop-blur-xl p-12 rounded-2xl border border-gray-700/50 text-center">
-          <div className="w-20 h-20 bg-gray-700/30 rounded-full flex items-center justify-center mx-auto mb-4">
-            <DocumentTextIcon className="w-10 h-10 text-gray-500" />
+        <div className={`${contentStyles.panel} ${contentStyles.emptyState} bg-gradient-to-br from-gray-800/60 via-gray-800/40 to-gray-900/60 backdrop-blur-xl p-12 rounded-2xl border border-gray-700/50 text-center`}>
+          <div className={`${contentStyles.emptyIconContainer} w-20 h-20 bg-gray-700/30 rounded-full flex items-center justify-center mx-auto mb-4`}>
+            <DocumentTextIcon className={`${contentStyles.emptyIcon} w-10 h-10 text-gray-500`} />
           </div>
-          <h3 className="text-lg font-semibold text-gray-300 mb-2">
+          <h3 className={`${contentStyles.emptyTitle} text-lg font-semibold text-gray-300 mb-2`}>
             No {status.toLowerCase()} submissions yet
           </h3>
-          <p className="text-xs text-gray-500">
+          <p className={`${contentStyles.emptyDescription} text-xs text-gray-500`}>
             Your {status.toLowerCase()} submissions will appear here
           </p>
         </div>
@@ -416,15 +424,17 @@ function Section({
 
   return (
     <div
-      className={`bg-gradient-to-br ${colorClasses[color]} backdrop-blur-xl rounded-2xl border transition-all duration-300 overflow-hidden`}
+      className={`${styles.submissionSection} bg-gradient-to-br ${colorClasses[color]} backdrop-blur-xl rounded-2xl border transition-all duration-300 overflow-hidden`}
+      data-submission-type={color}
     >
       <button
         onClick={() => setCollapsed(!collapsed)}
-        className="w-full p-5 flex items-center justify-between hover:bg-white/5 transition-colors"
+        aria-expanded={!collapsed}
+        className={`${styles.sectionHeader} w-full p-5 flex items-center justify-between hover:bg-white/5 transition-colors`}
       >
         <div className="flex items-center gap-3">
           <div
-            className={`w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center`}
+            className={`${styles.sectionIcon} w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center`}
           >
             <Icon className={`w-6 h-6 ${iconColorClasses[color]}`} />
           </div>
@@ -439,7 +449,7 @@ function Section({
           <ChevronUpIcon className="w-5 h-5 text-gray-400" />
         )}
       </button>
-      {!collapsed && <div className="p-5 pt-0 space-y-3">{children}</div>}
+      {!collapsed && <div className={`${styles.sectionBody} p-5 pt-0 space-y-3`}>{children}</div>}
     </div>
   );
 }
@@ -481,8 +491,8 @@ function SubmissionCard({
   });
 
   return (
-    <div className="bg-gray-900/60 border border-gray-700/50 rounded-xl p-5 hover:border-gray-600/50 transition-all duration-300 hover:shadow-lg">
-      <div className="flex items-start justify-between gap-3 mb-3">
+    <div className={`${contentStyles.contentCard} bg-gray-900/60 border border-gray-700/50 rounded-xl p-5 hover:border-gray-600/50 transition-all duration-300 hover:shadow-lg`}>
+      <div className={`${styles.cardHeading} flex items-start justify-between gap-3 mb-3`}>
         <div className="flex-1 min-w-0">
           <h4 className="font-semibold text-base text-white mb-1.5 truncate">
             {title}
@@ -505,7 +515,7 @@ function SubmissionCard({
       {description && (
         <div className="mb-3">
           <p
-            className={`text-xs text-gray-300 leading-relaxed ${
+            className={`${styles.description} text-xs text-gray-300 leading-relaxed ${
               expanded ? "" : "line-clamp-2"
             }`}
           >
@@ -514,6 +524,7 @@ function SubmissionCard({
           {description.length > 100 && (
             <button
               onClick={() => setExpanded(!expanded)}
+              aria-expanded={expanded}
               className="text-xs text-blue-400 hover:text-blue-300 mt-1 font-medium"
             >
               {expanded ? "Show less ↑" : "Read more ↓"}
@@ -527,7 +538,7 @@ function SubmissionCard({
           {metadata.map((m: any, i: number) => (
             <div
               key={i}
-              className="text-xs bg-gray-800/50 px-2.5 py-1.5 rounded-lg"
+              className={`${styles.metadata} text-xs bg-gray-800/50 px-2.5 py-1.5 rounded-lg`}
             >
               <span className="text-gray-500">{m.label}:</span>{" "}
               <span className="text-gray-300 font-medium">{m.value}</span>
@@ -546,7 +557,7 @@ function SubmissionCard({
             }
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-sm text-blue-400 hover:text-blue-300 font-medium bg-blue-500/10 px-3 py-1.5 rounded-lg hover:bg-blue-500/20 transition-all"
+            className={`${styles.attachment} inline-flex items-center gap-2 text-sm text-blue-400 hover:text-blue-300 font-medium bg-blue-500/10 px-3 py-1.5 rounded-lg hover:bg-blue-500/20 transition-all`}
           >
             <PaperClipIcon className="w-4 h-4" />
             View Attachment
@@ -562,7 +573,7 @@ function SubmissionCard({
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-blue-400 hover:text-blue-300 font-medium bg-blue-500/10 px-2.5 py-1.5 rounded-lg hover:bg-blue-500/20 transition-all"
+              className={`${styles.link} inline-flex items-center gap-1.5 text-xs text-blue-400 hover:text-blue-300 font-medium bg-blue-500/10 px-2.5 py-1.5 rounded-lg hover:bg-blue-500/20 transition-all`}
             >
               <LinkIcon className="w-3.5 h-3.5" />
               {link.label}

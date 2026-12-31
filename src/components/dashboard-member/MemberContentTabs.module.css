@@ -1,0 +1,301 @@
+.memberContentTabs {
+  --tab-accent: #4338ca;
+  --tab-accent-hover: #4f46e5;
+  --tab-icon: #6366f1;
+}
+
+.memberContentTabs[data-content-section="blog"] {
+  --tab-accent: #be123c;
+  --tab-accent-hover: #e11d48;
+  --tab-icon: #f43f5e;
+}
+
+.memberContentTabs[data-content-section="event"] {
+  --tab-accent: #1d4ed8;
+  --tab-accent-hover: #2563eb;
+  --tab-icon: #3b82f6;
+}
+
+.memberContentTabs[data-content-section="submit"] {
+  --tab-accent: #1d4ed8;
+  --tab-accent-hover: #2563eb;
+  --tab-icon: #3b82f6;
+}
+
+.memberContentTabs[data-content-section="project"] {
+  --tab-accent: #047857;
+  --tab-accent-hover: #059669;
+  --tab-icon: #10b981;
+}
+
+.memberContentTabs[data-content-section="gallery"] {
+  --tab-accent: #0f766e;
+  --tab-accent-hover: #0d9488;
+  --tab-icon: #14b8a6;
+}
+
+.memberContentTabs[data-content-section="research"] {
+  --tab-accent: #b45309;
+  --tab-accent-hover: #d97706;
+  --tab-icon: #f59e0b;
+}
+
+.memberContentTabs .section {
+  max-width: 80rem;
+  margin-inline: auto;
+  color: #f1f5f9;
+}
+
+.memberContentTabs .header {
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.memberContentTabs .title {
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  background: none;
+  color: #f1f5f9;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 2rem;
+  letter-spacing: -0.025em;
+}
+
+.memberContentTabs .titleIcon {
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: var(--tab-icon);
+  box-shadow: 0 4px 6px rgb(0 0 0 / 10%);
+}
+
+.memberContentTabs .titleIcon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.memberContentTabs .header p {
+  color: #94a3b8;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.memberContentTabs .primaryButton {
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  background: var(--tab-accent);
+  color: #f1f5f9;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1rem;
+  box-shadow: none;
+  transition: background-color 150ms;
+}
+
+.memberContentTabs .primaryButton:hover {
+  background: var(--tab-accent-hover);
+  box-shadow: none;
+  transform: none;
+}
+
+.memberContentTabs .primaryButton:focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: 2px;
+}
+
+.memberContentTabs .primaryButton svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.memberContentTabs .panel {
+  padding: 1rem;
+  border: 1px solid #334155;
+  border-radius: 0.5rem;
+  background: #1e2b3b;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+  backdrop-filter: none;
+}
+
+.memberContentTabs .emptyState {
+  padding-block: 3rem;
+}
+
+.memberContentTabs .emptyIcon {
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto 1.25rem;
+  color: #64748b;
+}
+
+.memberContentTabs .emptyTitle {
+  color: #f1f5f9;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+
+.memberContentTabs .emptyIconContainer {
+  width: 4rem;
+  height: 4rem;
+  margin-bottom: 1.25rem;
+  background: none;
+}
+
+.memberContentTabs .emptyIconContainer .emptyIcon {
+  margin: 0;
+}
+
+.memberContentTabs .emptyDescription {
+  color: #94a3b8;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.memberContentTabs .contentCard {
+  padding: 1rem;
+  border: 1px solid #334155;
+  border-radius: 0.5rem;
+  background: rgb(15 23 42 / 30%);
+  box-shadow: none;
+  transition: border-color 150ms;
+}
+
+.memberContentTabs .contentCard:hover {
+  border-color: #64748b;
+  box-shadow: none;
+}
+
+.memberContentTabs .contentCard h4,
+.memberContentTabs .contentCard h3 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
+.memberContentTabs .cardBody,
+.memberContentTabs .cardHeading {
+  flex-wrap: wrap;
+}
+
+.memberContentTabs .cardContent {
+  min-width: 0;
+}
+
+.memberContentTabs .cardActions {
+  flex-shrink: 0;
+}
+
+.memberContentTabs .metadata,
+.memberContentTabs .links {
+  flex-wrap: wrap;
+}
+
+.memberContentTabs .galleryCard {
+  padding: 0;
+}
+
+.memberContentTabs .galleryInfo {
+  flex-wrap: wrap;
+}
+
+.memberContentTabs .taskSection {
+  max-width: 48rem;
+}
+
+.memberContentTabs .taskForm {
+  padding: 0;
+}
+
+.memberContentTabs .taskFields {
+  padding: 1rem;
+}
+
+.taskFields > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 1rem;
+}
+
+.memberContentTabs .taskFields label {
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.memberContentTabs .taskFields label span {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.memberContentTabs .taskFields label svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.memberContentTabs .taskFields :is(input, select, textarea) {
+  min-width: 0;
+  padding: 0.625rem 0.75rem;
+  border-color: #334155;
+  border-radius: 0.375rem;
+  background: #0f172a;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.25rem;
+  color-scheme: dark;
+}
+
+.memberContentTabs .taskFields :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--tab-icon);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.memberContentTabs .taskFields input[type="file"] {
+  border-style: dashed;
+  border-width: 1px;
+}
+
+.memberContentTabs .taskFields input[type="file"]::file-selector-button {
+  margin-right: 0.75rem;
+  padding: 0.375rem 0.75rem;
+  border: none;
+  border-radius: 0.375rem;
+  background: #334155;
+  color: #f1f5f9;
+  font-size: 0.75rem;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.memberContentTabs .taskActions {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid #334155;
+}
+
+.memberContentTabs .taskActions button {
+  width: auto;
+}
+
+.memberContentTabs .taskFeedback {
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 639px) {
+  .memberContentTabs .cardContent {
+    flex-basis: 100%;
+  }
+
+  .memberContentTabs .cardActions {
+    margin-left: 0;
+  }
+}

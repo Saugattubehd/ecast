@@ -10,6 +10,9 @@ import {
   ClockIcon,
   XCircleIcon,
 } from "@heroicons/react/24/outline";
+import styles from "../MemberContentTabs.module.css";
+import { useDashboardModalTheme } from "@/components/modals/DashboardModalTheme";
+import modalStyles from "@/components/modals/DashboardModalTheme.module.css";
 
 interface GallerySectionProps {
   myGallery: any[];
@@ -24,6 +27,7 @@ export default function GallerySection({
   onDelete,
   onRefresh,
 }: GallerySectionProps) {
+  const theme = useDashboardModalTheme();
   const [selectedImage, setSelectedImage] = useState<any>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -68,12 +72,12 @@ export default function GallerySection({
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className={`${styles.section} space-y-6 animate-fade-in`}>
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className={`${styles.header} flex items-center justify-between`}>
         <div>
-          <h1 className="text-2xl font-bold mb-2 flex items-center gap-3 bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
-            <div className="w-12 h-12 bg-gradient-to-br from-cyan-600 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg shadow-cyan-500/30">
+          <h1 className={`${styles.title} text-2xl font-bold mb-2 flex items-center gap-3 bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent`}>
+            <div className={`${styles.titleIcon} w-12 h-12 bg-gradient-to-br from-cyan-600 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg shadow-cyan-500/30`}>
               <PhotoIcon className="w-7 h-7 text-white" />
             </div>
             My Gallery
@@ -82,7 +86,7 @@ export default function GallerySection({
         </div>
         <button
           onClick={onCreateClick}
-          className="group px-6 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 rounded-xl font-semibold shadow-lg hover:shadow-xl hover:shadow-cyan-500/20 transition-all duration-300 flex items-center gap-2 hover:scale-105"
+          className={`${styles.primaryButton} group px-6 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 rounded-xl font-semibold shadow-lg hover:shadow-xl hover:shadow-cyan-500/20 transition-all duration-300 flex items-center gap-2 hover:scale-105`}
         >
           <PlusIcon className="w-5 h-5 group-hover:rotate-90 transition-transform" />
           Upload Image
@@ -90,21 +94,21 @@ export default function GallerySection({
       </div>
 
       {/* Gallery Grid */}
-      <div className="bg-gradient-to-br from-gray-800/60 via-gray-800/40 to-gray-900/60 backdrop-blur-xl p-8 rounded-2xl border border-gray-700/50 shadow-2xl">
+      <div className={`${styles.panel} bg-gradient-to-br from-gray-800/60 via-gray-800/40 to-gray-900/60 backdrop-blur-xl p-8 rounded-2xl border border-gray-700/50 shadow-2xl`}>
         {myGallery.length === 0 ? (
-          <div className="text-center py-20">
-            <div className="w-24 h-24 bg-gray-800/50 rounded-3xl flex items-center justify-center mx-auto mb-6">
-              <PhotoIcon className="w-12 h-12 text-gray-600" />
+          <div className={`${styles.emptyState} text-center py-20`}>
+            <div className={`${styles.emptyIconContainer} w-24 h-24 bg-gray-800/50 rounded-3xl flex items-center justify-center mx-auto mb-6`}>
+              <PhotoIcon className={`${styles.emptyIcon} w-12 h-12 text-gray-600`} />
             </div>
-            <h3 className="text-lg font-semibold text-gray-400 mb-2">
+            <h3 className={`${styles.emptyTitle} text-lg font-semibold text-gray-400 mb-2`}>
               No images uploaded yet
             </h3>
-            <p className="text-gray-500 mb-6">
+            <p className={`${styles.emptyDescription} text-gray-500 mb-6`}>
               Start sharing your memories by uploading your first image
             </p>
             <button
               onClick={onCreateClick}
-              className="px-8 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 rounded-xl font-semibold shadow-lg transition-all hover:scale-105 inline-flex items-center gap-2"
+              className={`${styles.primaryButton} px-8 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 rounded-xl font-semibold shadow-lg transition-all hover:scale-105 inline-flex items-center gap-2`}
             >
               <CloudArrowUpIcon className="w-5 h-5" />
               Upload Your First Image
@@ -115,7 +119,7 @@ export default function GallerySection({
             {myGallery.map((item) => (
               <div
                 key={item.id}
-                className="group relative bg-gray-900/50 rounded-xl border border-gray-700/50 hover:border-cyan-500/30 overflow-hidden transition-all duration-300 hover:shadow-xl hover:shadow-cyan-500/10"
+                className={`${styles.contentCard} ${styles.galleryCard} group relative bg-gray-900/50 rounded-xl border border-gray-700/50 hover:border-cyan-500/30 overflow-hidden transition-all duration-300 hover:shadow-xl hover:shadow-cyan-500/10`}
               >
                 {/* Image */}
                 <div className="relative aspect-square bg-gray-800">
@@ -147,7 +151,7 @@ export default function GallerySection({
 
                 {/* Info */}
                 <div className="p-4 space-y-3">
-                  <div className="flex items-start justify-between gap-2">
+                  <div className={`${styles.galleryInfo} flex items-start justify-between gap-2`}>
                     <h3 className="font-semibold text-white line-clamp-1">
                       {item.title || "Untitled"}
                     </h3>
@@ -175,13 +179,14 @@ export default function GallerySection({
       {/* Image Preview Modal */}
       {selectedImage && (
         <div
-          className="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          className={`${theme.className} fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center p-4`}
+          data-content-section={theme.section}
           onClick={() => setSelectedImage(null)}
         >
           <div className="relative max-w-5xl max-h-[90vh] w-full">
             <button
               onClick={() => setSelectedImage(null)}
-              className="absolute -top-12 right-0 md:top-4 md:right-4 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full p-2 transition-colors z-10"
+              className={`${modalStyles.closeButton} absolute -top-12 right-0 md:top-4 md:right-4 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full p-2 transition-colors z-10`}
             >
               <XMarkIcon className="w-6 h-6 text-white" />
             </button>
@@ -194,12 +199,12 @@ export default function GallerySection({
             {(selectedImage.title || selectedImage.description) && (
               <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 to-transparent p-6 rounded-b-xl">
                 {selectedImage.title && (
-                  <h2 className="text-white text-xl font-bold mb-2">
+                  <h2 className={`${modalStyles.title} text-white text-xl font-bold mb-2`}>
                     {selectedImage.title}
                   </h2>
                 )}
                 {selectedImage.description && (
-                  <p className="text-gray-300">{selectedImage.description}</p>
+                  <p className={`${modalStyles.description} text-gray-300`}>{selectedImage.description}</p>
                 )}
                 <div className="mt-3">
                   {getStatusBadge(selectedImage.status)}
@@ -212,14 +217,17 @@ export default function GallerySection({
 
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 rounded-2xl max-w-md w-full border border-gray-700 shadow-2xl p-6">
-            <h3 className="text-xl font-bold text-white mb-4">Delete Image?</h3>
-            <p className="text-gray-400 mb-6">
+        <div
+          className={`${theme.className} fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4`}
+          data-content-section={theme.section}
+        >
+          <div className={`${modalStyles.panel} bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 rounded-2xl max-w-md w-full border border-gray-700 shadow-2xl p-6`}>
+            <h3 className={`${modalStyles.title} text-xl font-bold text-white mb-4`}>Delete Image?</h3>
+            <p className={`${modalStyles.description} text-gray-400 mb-6`}>
               Are you sure you want to delete this image? This action cannot be
               undone.
             </p>
-            <div className="flex gap-3">
+            <div className={`${modalStyles.actions} flex gap-3`}>
               <button
                 onClick={() => setDeleteConfirm(null)}
                 disabled={isDeleting}
@@ -230,7 +238,7 @@ export default function GallerySection({
               <button
                 onClick={() => handleDelete(deleteConfirm)}
                 disabled={isDeleting}
-                className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                className={`${modalStyles.dangerButton} flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center gap-2`}
               >
                 {isDeleting ? (
                   <>
