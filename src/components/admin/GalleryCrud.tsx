@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import dashboardStyles from "./AdminDashboard.module.css";
+import { ModalFormFields, ModalFormActions } from "@/components/modals/ModalFormLayout";
 import { useGallery } from "@/lib/hooks/gallery";
 import { useToast } from "@/hooks/useToast";
 import {
@@ -135,7 +137,7 @@ export default function GalleryCrud({
   };
 
   return (
-    <div className="space-y-6">
+    <div className={`${dashboardStyles.contentSection} space-y-6`}>
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold">Gallery</h1>
         <button
@@ -160,18 +162,16 @@ export default function GalleryCrud({
                   src={
                     g.image?.startsWith("http")
                       ? g.image
-                      : `${process.env.NEXT_PUBLIC_BACKEND_URL || ""}${
-                          g.image || ""
-                        }`
+                      : `${process.env.NEXT_PUBLIC_BACKEND_URL || ""}${g.image || ""
+                      }`
                   }
                   className="w-full h-40 object-cover"
                   onClick={() => {
                     setPreviewImage(
                       g.image?.startsWith("http")
                         ? g.image
-                        : `${process.env.NEXT_PUBLIC_BACKEND_URL || ""}${
-                            g.image || ""
-                          }`
+                        : `${process.env.NEXT_PUBLIC_BACKEND_URL || ""}${g.image || ""
+                        }`
                     );
                     setShowImagePreview(true);
                   }}
@@ -236,10 +236,11 @@ export default function GalleryCrud({
 
       {/* Create Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className={`${dashboardStyles.dialog} fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4`}>
           <div className="bg-[#1a1f3a] rounded-2xl border border-gray-700 w-full max-w-xl max-h-[90vh] overflow-y-auto">
             <div className="bg-[#252b47] px-6 py-4 flex items-center justify-between sticky top-0 z-10">
               <h3 className="text-xl font-bold text-white">Upload Image</h3>
+              <p className={dashboardStyles.dialogSubtitle}>Add an image and caption to the gallery.</p>
               <button
                 onClick={() => setShowCreateModal(false)}
                 className="p-2 hover:bg-gray-700 rounded-lg"
@@ -248,62 +249,66 @@ export default function GalleryCrud({
               </button>
             </div>
             <form onSubmit={onCreate} className="p-6 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Title
-                </label>
-                <input
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Description
-                </label>
-                <input
-                  type="text"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Image
-                </label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white file:bg-purple-600 file:text-white file:border-0 file:rounded-lg file:px-4 file:py-2"
-                />
-                {imagePreviewUrl && (
-                  <img
-                    src={imagePreviewUrl}
-                    className="mt-3 w-full h-40 object-cover rounded-lg border border-gray-700"
+              <ModalFormFields>
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Title
+                  </label>
+                  <input
+                    type="text"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
                   />
-                )}
-              </div>
-              <div className="flex gap-3 pt-4">
-                <button
-                  type="submit"
-                  disabled={isCreating}
-                  className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 disabled:cursor-not-allowed px-6 py-3 rounded-xl font-semibold"
-                >
-                  {isCreating ? "Uploading..." : "Upload"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowCreateModal(false)}
-                  disabled={isCreating}
-                  className="px-6 py-3 border border-gray-600 rounded-xl hover:bg-gray-700"
-                >
-                  Cancel
-                </button>
-              </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Description
+                  </label>
+                  <input
+                    type="text"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Image
+                  </label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white file:bg-purple-600 file:text-white file:border-0 file:rounded-lg file:px-4 file:py-2"
+                  />
+                  {imagePreviewUrl && (
+                    <img
+                      src={imagePreviewUrl}
+                      className="mt-3 w-full h-40 object-cover rounded-lg border border-gray-700"
+                    />
+                  )}
+                </div>
+              </ModalFormFields>
+              <ModalFormActions>
+                <div className="flex gap-3 pt-4">
+                  <button
+                    type="submit"
+                    disabled={isCreating}
+                    className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 disabled:cursor-not-allowed px-6 py-3 rounded-xl font-semibold"
+                  >
+                    {isCreating ? "Uploading..." : "Upload"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateModal(false)}
+                    disabled={isCreating}
+                    className="px-6 py-3 border border-gray-600 rounded-xl hover:bg-gray-700"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </ModalFormActions>
             </form>
           </div>
         </div>
@@ -311,10 +316,11 @@ export default function GalleryCrud({
 
       {/* Edit */}
       {showEditModal && selectedItem && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className={`${dashboardStyles.dialog} fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4`}>
           <div className="bg-[#1a1f3a] rounded-2xl border border-gray-700 w-full max-w-xl max-h-[90vh] overflow-y-auto">
             <div className="bg-[#252b47] px-6 py-4 flex items-center justify-between sticky top-0 z-10">
               <h3 className="text-xl font-bold text-white">Edit Item</h3>
+              <p className={dashboardStyles.dialogSubtitle}>Update the gallery image title and caption.</p>
               <button
                 onClick={() => setShowEditModal(false)}
                 className="p-2 hover:bg-gray-700 rounded-lg"
@@ -323,45 +329,49 @@ export default function GalleryCrud({
               </button>
             </div>
             <form onSubmit={doEdit} className="p-6 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Title
-                </label>
-                <input
-                  type="text"
-                  value={editTitle}
-                  onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Description
-                </label>
-                <input
-                  type="text"
-                  value={editDesc}
-                  onChange={(e) => setEditDesc(e.target.value)}
-                  className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                />
-              </div>
-              <div className="flex gap-3 pt-4">
-                <button
-                  type="submit"
-                  disabled={isUpdating}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed px-6 py-3 rounded-xl font-semibold"
-                >
-                  {isUpdating ? "Saving..." : "Save Changes"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowEditModal(false)}
-                  disabled={isUpdating}
-                  className="px-6 py-3 border border-gray-600 rounded-xl hover:bg-gray-700"
-                >
-                  Cancel
-                </button>
-              </div>
+              <ModalFormFields>
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Title
+                  </label>
+                  <input
+                    type="text"
+                    value={editTitle}
+                    onChange={(e) => setEditTitle(e.target.value)}
+                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Description
+                  </label>
+                  <input
+                    type="text"
+                    value={editDesc}
+                    onChange={(e) => setEditDesc(e.target.value)}
+                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
+                  />
+                </div>
+              </ModalFormFields>
+              <ModalFormActions>
+                <div className="flex gap-3 pt-4">
+                  <button
+                    type="submit"
+                    disabled={isUpdating}
+                    className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed px-6 py-3 rounded-xl font-semibold"
+                  >
+                    {isUpdating ? "Saving..." : "Save Changes"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowEditModal(false)}
+                    disabled={isUpdating}
+                    className="px-6 py-3 border border-gray-600 rounded-xl hover:bg-gray-700"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </ModalFormActions>
             </form>
           </div>
         </div>
@@ -369,7 +379,7 @@ export default function GalleryCrud({
 
       {/* Delete modal */}
       {showDeleteModal && selectedItem && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className={`${dashboardStyles.dialog} fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4`}>
           <div className="bg-[#1a1f3a] rounded-2xl border border-gray-700 w-full max-w-md">
             <div className="px-6 py-4 flex items-center justify-between">
               <h3 className="text-xl font-bold text-white">Delete Image</h3>
@@ -384,11 +394,11 @@ export default function GalleryCrud({
               <p className="text-gray-300 mb-4">
                 Are you sure you want to delete this image?
               </p>
-              <div className="flex gap-3">
+              <div className={`${dashboardStyles.dialogActions} flex gap-3`}>
                 <button
                   onClick={onDelete}
                   disabled={isDeleting}
-                  className="flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-600 disabled:cursor-not-allowed px-6 py-3 rounded-xl font-semibold"
+                  className={`${dashboardStyles.dangerButton} flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-600 disabled:cursor-not-allowed px-6 py-3 rounded-xl font-semibold`}
                 >
                   {isDeleting ? "Deleting..." : "Delete"}
                 </button>
@@ -408,7 +418,7 @@ export default function GalleryCrud({
       {/* Image Preview */}
       {showImagePreview && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+          className={`${dashboardStyles.preview} fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4`}
           onClick={() => setShowImagePreview(false)}
         >
           <div

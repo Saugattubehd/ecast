@@ -3,6 +3,12 @@ import Router from "next/router";
 import NavBar from "@/components/nav";
 import Sidebar, { SidebarGroup } from "@/components/Sidebar";
 import ProfileEditModal from "@/components/ProfileEditModal";
+import { DashboardModalThemeProvider } from "@/components/modals/DashboardModalTheme";
+import { ModalFormFields, ModalFormActions } from "@/components/modals/ModalFormLayout";
+import DashboardSelect from "@/components/DashboardSelect";
+import modalStyles from "@/components/modals/DashboardModalTheme.module.css";
+import contentStyles from "@/components/dashboard-member/MemberContentTabs.module.css";
+import dashboardStyles from "@/components/admin/AdminDashboard.module.css";
 import Footer from "@/components/footar";
 import { useBlogs } from "@/lib/hooks/blogs";
 import { useNotices } from "@/lib/hooks/notices";
@@ -16,6 +22,7 @@ import { useAmbassadorIntake } from "@/lib/hooks/ambassadorIntake";
 import { useResearch } from "@/lib/hooks/research";
 import { authedFetch } from "@/lib/apiClient";
 import { useToast } from "@/hooks/useToast";
+import { useDashboardSection } from "@/hooks/useDashboardSection";
 import { ToastContainer } from "@/components/Toast";
 import AdminNoticesCrud from "@/components/admin/NoticesCrud";
 import AdminBlogsCrud from "@/components/admin/BlogsCrud";
@@ -53,6 +60,11 @@ import {
 } from "@heroicons/react/24/outline";
 
 const base = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+const dashboardSections = [
+  "overview", "notices", "blogs", "events", "projects", "gallery", "research",
+  "tasks", "leaderboard", "analytics", "lag-admin", "lag-verify", "lag-inventory",
+  "users", "ambassadors-alumni",
+];
 
 export default function AdminDashboard() {
   const [authReady, setAuthReady] = useState(false);
@@ -68,7 +80,7 @@ export default function AdminDashboard() {
     position?: string;
   }>();
   const [showProfileModal, setShowProfileModal] = useState(false);
-  const [activeSection, setActiveSection] = useState("overview");
+  const [activeSection, setActiveSection] = useDashboardSection(dashboardSections);
   const toast = useToast();
   const { fetchStatus, updateStatus, fetchInfo } = useIntake();
   const {
@@ -660,1451 +672,1484 @@ export default function AdminDashboard() {
 
   if (!authReady) return null;
 
+  const themeSection = activeSection === "blogs"
+    ? "blog"
+    : activeSection === "events"
+    ? "event"
+    : activeSection === "projects"
+    ? "project"
+    : activeSection;
+
   return (
-    <>
-      <NavBar />
-      <ToastContainer toasts={toast.toasts} removeToast={toast.removeToast} />
-      <div className="flex items-start bg-gray-950 text-white min-h-screen w-full overflow-x-clip">
-        {/* Mobile overlay when sidebar is open */}
-        {!sidebarCollapsed && (
-          <div
-            className="md:hidden fixed inset-0 bg-black/40 z-30"
-            onClick={() => setSidebarCollapsed(true)}
+    <DashboardModalThemeProvider section={themeSection}>
+      <div
+        className={`${dashboardStyles.dashboard} ${contentStyles.memberContentTabs} ${modalStyles.theme}`}
+        data-content-section={themeSection}
+      >
+        <NavBar />
+        <ToastContainer toasts={toast.toasts} removeToast={toast.removeToast} />
+        <div className="flex items-start bg-[#111c2d] text-white min-h-screen w-full overflow-x-clip">
+          {/* Mobile overlay when sidebar is open */}
+          {!sidebarCollapsed && (
+            <div
+              className="md:hidden fixed inset-0 bg-black/40 z-30"
+              onClick={() => setSidebarCollapsed(true)}
+            />
+          )}
+          <Sidebar
+            expanded={!sidebarCollapsed}
+            setExpanded={(v) => setSidebarCollapsed(!v)}
+            user={sidebarUser}
+            onProfileClick={() => setShowProfileModal(true)}
+            groups={
+              [
+                {
+                  title: "Main Menu",
+                  items: [
+                    {
+                      id: "overview",
+                      label: "Overview",
+                      icon: HomeIcon,
+                      active: activeSection === "overview",
+                      onClick: () => setActiveSection("overview"),
+                    },
+                    {
+                      id: "notices",
+                      label: "Notices",
+                      icon: BellIcon,
+                      active: activeSection === "notices",
+                      onClick: () => setActiveSection("notices"),
+                    },
+                    {
+                      id: "blogs",
+                      label: "Blogs",
+                      icon: DocumentTextIcon,
+                      active: activeSection === "blogs",
+                      onClick: () => setActiveSection("blogs"),
+                    },
+                    {
+                      id: "events",
+                      label: "Events",
+                      icon: CalendarIcon,
+                      active: activeSection === "events",
+                      onClick: () => setActiveSection("events"),
+                    },
+                    {
+                      id: "projects",
+                      label: "Projects",
+                      icon: FolderIcon,
+                      active: activeSection === "projects",
+                      onClick: () => setActiveSection("projects"),
+                    },
+                    {
+                      id: "gallery",
+                      label: "Gallery",
+                      icon: FolderIcon,
+                      active: activeSection === "gallery",
+                      onClick: () => setActiveSection("gallery"),
+                    },
+                    {
+                      id: "research",
+                      label: "Research",
+                      icon: DocumentTextIcon,
+                      active: activeSection === "research",
+                      onClick: () => setActiveSection("research"),
+                    },
+                  ],
+                },
+                {
+                  title: "General",
+                  items: [
+                    {
+                      id: "tasks",
+                      label: "Assign Task",
+                      icon: ClipboardDocumentCheckIcon,
+                      active: activeSection === "tasks",
+                      onClick: () => setActiveSection("tasks"),
+                    },
+                    {
+                      id: "leaderboard",
+                      label: "Leaderboard",
+                      icon: TrophyIcon,
+                      active: activeSection === "leaderboard",
+                      onClick: () => setActiveSection("leaderboard"),
+                    },
+                    {
+                      id: "analytics",
+                      label: "Analytics",
+                      icon: PresentationChartLineIcon,
+                      active: activeSection === "analytics",
+                      onClick: () => setActiveSection("analytics"),
+                    },
+                  ],
+                },
+                {
+                  title: "LAG",
+                  items: [
+                    {
+                      id: "lag-admin",
+                      label: "LAG Approvals",
+                      icon: ClipboardDocumentCheckIcon,
+                      active: activeSection === "lag-admin",
+                      onClick: () => setActiveSection("lag-admin"),
+                    },
+                    {
+                      id: "lag-verify",
+                      label: "LAG Verification",
+                      icon: CheckIcon,
+                      active: activeSection === "lag-verify",
+                      onClick: () => setActiveSection("lag-verify"),
+                    },
+                    {
+                      id: "lag-inventory",
+                      label: "LAG Inventory",
+                      icon: ArchiveBoxIcon,
+                      active: activeSection === "lag-inventory",
+                      onClick: () => setActiveSection("lag-inventory"),
+                    },
+                  ],
+                },
+                {
+                  title: "Account",
+                  items: [
+                    {
+                      id: "users",
+                      label: "Users",
+                      icon: UserGroupIcon,
+                      active: activeSection === "users",
+                      onClick: () => setActiveSection("users"),
+                    },
+                    {
+                      id: "ambassadors-alumni",
+                      label: "Ambassadors/Alumni",
+                      icon: UserGroupIcon,
+                      active: activeSection === "ambassadors-alumni",
+                      onClick: () => setActiveSection("ambassadors-alumni"),
+                    },
+                  ],
+                },
+              ] as SidebarGroup[]
+            }
           />
-        )}
-        <Sidebar
-          expanded={!sidebarCollapsed}
-          setExpanded={(v) => setSidebarCollapsed(!v)}
-          user={sidebarUser}
-          onProfileClick={() => setShowProfileModal(true)}
-          groups={
-            [
-              {
-                title: "Main Menu",
-                items: [
-                  {
-                    id: "overview",
-                    label: "Overview",
-                    icon: HomeIcon,
-                    active: activeSection === "overview",
-                    onClick: () => setActiveSection("overview"),
-                  },
-                  {
-                    id: "notices",
-                    label: "Notices",
-                    icon: BellIcon,
-                    active: activeSection === "notices",
-                    onClick: () => setActiveSection("notices"),
-                  },
-                  {
-                    id: "blogs",
-                    label: "Blogs",
-                    icon: DocumentTextIcon,
-                    active: activeSection === "blogs",
-                    onClick: () => setActiveSection("blogs"),
-                  },
-                  {
-                    id: "events",
-                    label: "Events",
-                    icon: CalendarIcon,
-                    active: activeSection === "events",
-                    onClick: () => setActiveSection("events"),
-                  },
-                  {
-                    id: "projects",
-                    label: "Projects",
-                    icon: FolderIcon,
-                    active: activeSection === "projects",
-                    onClick: () => setActiveSection("projects"),
-                  },
-                  {
-                    id: "gallery",
-                    label: "Gallery",
-                    icon: FolderIcon,
-                    active: activeSection === "gallery",
-                    onClick: () => setActiveSection("gallery"),
-                  },
-                  {
-                    id: "research",
-                    label: "Research",
-                    icon: DocumentTextIcon,
-                    active: activeSection === "research",
-                    onClick: () => setActiveSection("research"),
-                  },
-                ],
-              },
-              {
-                title: "General",
-                items: [
-                  {
-                    id: "tasks",
-                    label: "Assign Task",
-                    icon: ClipboardDocumentCheckIcon,
-                    active: activeSection === "tasks",
-                    onClick: () => setActiveSection("tasks"),
-                  },
-                  {
-                    id: "leaderboard",
-                    label: "Leaderboard",
-                    icon: TrophyIcon,
-                    active: activeSection === "leaderboard",
-                    onClick: () => setActiveSection("leaderboard"),
-                  },
-                  {
-                    id: "analytics",
-                    label: "Analytics",
-                    icon: PresentationChartLineIcon,
-                    active: activeSection === "analytics",
-                    onClick: () => setActiveSection("analytics"),
-                  },
-                ],
-              },
-              {
-                title: "LAG",
-                items: [
-                  {
-                    id: "lag-admin",
-                    label: "LAG Approvals",
-                    icon: ClipboardDocumentCheckIcon,
-                    active: activeSection === "lag-admin",
-                    onClick: () => setActiveSection("lag-admin"),
-                  },
-                  {
-                    id: "lag-verify",
-                    label: "LAG Verification",
-                    icon: CheckIcon,
-                    active: activeSection === "lag-verify",
-                    onClick: () => setActiveSection("lag-verify"),
-                  },
-                  {
-                    id: "lag-inventory",
-                    label: "LAG Inventory",
-                    icon: ArchiveBoxIcon,
-                    active: activeSection === "lag-inventory",
-                    onClick: () => setActiveSection("lag-inventory"),
-                  },
-                ],
-              },
-              {
-                title: "Account",
-                items: [
-                  {
-                    id: "users",
-                    label: "Users",
-                    icon: UserGroupIcon,
-                    active: activeSection === "users",
-                    onClick: () => setActiveSection("users"),
-                  },
-                  {
-                    id: "ambassadors-alumni",
-                    label: "Ambassadors/Alumni",
-                    icon: UserGroupIcon,
-                    active: activeSection === "ambassadors-alumni",
-                    onClick: () => setActiveSection("ambassadors-alumni"),
-                  },
-                ],
-              },
-            ] as SidebarGroup[]
-          }
-        />
 
-        <div
-          className="min-w-0 flex-1 ml-0 transition-all duration-300 p-4 sm:p-6 md:p-8"
-        >
-          {activeSection === "overview" && (
-            <div className="max-w-7xl mx-auto space-y-4">
-              <h1 className="text-3xl font-bold mb-4 text-teal-50">
-                Dashboard Overview
-              </h1>
+          <div
+            className="min-w-0 flex-1 ml-0 transition-all duration-300 p-4 sm:p-6 md:p-8"
+          >
+            {activeSection === "overview" && (
+              <div className={`${dashboardStyles.overview} max-w-7xl mx-auto space-y-5`}>
+                <div className="flex flex-wrap items-center gap-3">
+                  <h1 className="text-2xl font-bold tracking-tight text-slate-100">
+                    Dashboard Overview
+                  </h1>
+                  <span className="rounded-full bg-indigo-500/20 px-3 py-1 text-xs font-medium text-indigo-300">
+                    Administration
+                  </span>
+                </div>
 
-              {/* Enrollment Status Control */}
-              <div className="mb-4 bg-gray-900/60 p-6 rounded-lg border border-gray-700/50">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <UserPlusIcon className="w-8 h-8 text-gray-300" />
-                    <div>
-                      <h3 className="text-lg font-semibold text-white">
-                        Enrollment Status
-                      </h3>
-                      <p className="text-sm text-gray-400">
-                        {intakeStatus?.is_open
-                          ? "Students can currently submit applications"
-                          : "Enrollment is currently closed"}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="text-right">
-                      <div className="text-sm text-gray-400">Status</div>
-                      <div
-                        className={`text-lg font-bold ${
-                          intakeStatus?.is_open
-                            ? "text-green-400"
-                            : "text-red-400"
-                        }`}
-                      >
-                        {intakeStatus?.is_open ? "OPEN" : "CLOSED"}
-                      </div>
-                    </div>
-                    <button
-                      onClick={toggleIntakeStatus}
-                      disabled={isTogglingIntake || !intakeStatus}
-                      className={`relative inline-flex items-center h-8 rounded-full w-16 transition-colors duration-200 ease-in-out focus:outline-none ${
-                        intakeStatus?.is_open ? "bg-green-600" : "bg-gray-600"
-                      } ${
-                        isTogglingIntake || !intakeStatus
-                          ? "opacity-50 cursor-not-allowed"
-                          : "cursor-pointer"
-                      }`}
-                    >
-                      <span
-                        className={`inline-block w-6 h-6 transform transition-transform duration-200 ease-in-out bg-white rounded-full ${
-                          intakeStatus?.is_open
-                            ? "translate-x-9"
-                            : "translate-x-1"
-                        }`}
-                      />
-                    </button>
-                  </div>
-                </div>
-                {intakeStatus?.message && (
-                  <div className="mt-3 p-3 bg-gray-900/50 rounded-lg">
-                    <p className="text-sm text-gray-300">
-                      <span className="font-semibold">Message: </span>
-                      {intakeStatus.message}
-                    </p>
-                  </div>
-                )}
-                {intakeStatus?.end_date && intakeStatus.is_open && (
-                  <div className="mt-2 text-sm text-gray-400">
-                    Deadline:{" "}
-                    {new Date(intakeStatus.end_date).toLocaleString("en-NP", {
-                      timeZone: "Asia/Kathmandu",
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* Ambassador Enrollment Status Control */}
-              <div className="mb-4 bg-gray-900/60 p-6 rounded-lg border border-gray-700/50">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <UserPlusIcon className="w-8 h-8 text-gray-300" />
-                    <div>
-                      <h3 className="text-lg font-semibold text-white">
-                        Ambassador Enrollment Status
-                      </h3>
-                      <p className="text-sm text-gray-400">
-                        {ambIntakeStatus?.is_open
-                          ? "Ambassadors can currently submit applications"
-                          : "Ambassador enrollment is currently closed"}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="text-right">
-                      <div className="text-sm text-gray-400">Status</div>
-                      <div
-                        className={`text-lg font-bold ${
-                          ambIntakeStatus?.is_open
-                            ? "text-green-400"
-                            : "text-red-400"
-                        }`}
-                      >
-                        {ambIntakeStatus?.is_open ? "OPEN" : "CLOSED"}
-                      </div>
-                    </div>
-                    <button
-                      onClick={toggleAmbIntakeStatus}
-                      disabled={isTogglingAmbIntake || !ambIntakeStatus}
-                      className={`relative inline-flex items-center h-8 rounded-full w-16 transition-colors duration-200 ease-in-out focus:outline-none ${
-                        ambIntakeStatus?.is_open ? "bg-green-600" : "bg-gray-600"
-                      } ${
-                        isTogglingAmbIntake || !ambIntakeStatus
-                          ? "opacity-50 cursor-not-allowed"
-                          : "cursor-pointer"
-                      }`}
-                    >
-                      <span
-                        className={`inline-block w-6 h-6 transform transition-transform duration-200 ease-in-out bg-white rounded-full ${
-                          ambIntakeStatus?.is_open
-                            ? "translate-x-9"
-                            : "translate-x-1"
-                        }`}
-                      />
-                    </button>
-                  </div>
-                </div>
-                {ambIntakeStatus?.message && (
-                  <div className="mt-3 p-3 bg-gray-900/50 rounded-lg">
-                    <p className="text-sm text-gray-300">
-                      <span className="font-semibold">Message: </span>
-                      {ambIntakeStatus.message}
-                    </p>
-                  </div>
-                )}
-                {ambIntakeStatus?.end_date && ambIntakeStatus.is_open && (
-                  <div className="mt-2 text-sm text-gray-400">
-                    Deadline:{" "}
-                    {new Date(ambIntakeStatus.end_date).toLocaleString("en-NP", {
-                      timeZone: "Asia/Kathmandu",
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                    })}
-                  </div>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
-                <div
-                  onClick={() => setActiveSection("notices")}
-                  className="bg-gray-900/50 p-3 rounded-lg border border-gray-700/40 hover:border-gray-600 transition cursor-pointer group"
-                >
-                  <BellIcon className="w-7 h-7 mb-1.5 text-gray-400 group-hover:scale-110 transition-transform" />
-                  <h3 className="text-xs font-semibold mb-0.5">
-                    Pending Notices
-                  </h3>
-                  <p className="text-lg font-bold text-white">
-                    {pendingNotices.length}
-                  </p>
-                </div>
-                <div
-                  onClick={() => setActiveSection("blogs")}
-                  className="bg-gray-900/50 p-3 rounded-lg border border-gray-700/40 hover:border-gray-600 transition cursor-pointer group"
-                >
-                  <DocumentTextIcon className="w-7 h-7 mb-1.5 text-gray-400 group-hover:scale-110 transition-transform" />
-                  <h3 className="text-xs font-semibold mb-0.5">
-                    Pending Blogs
-                  </h3>
-                  <p className="text-lg font-bold text-white">
-                    {pendingBlogs.length}
-                  </p>
-                </div>
-                <div
-                  onClick={() => setActiveSection("events")}
-                  className="bg-gray-900/50 p-3 rounded-lg border border-gray-700/40 hover:border-gray-600 transition cursor-pointer group"
-                >
-                  <CalendarIcon className="w-7 h-7 mb-1.5 text-gray-400 group-hover:scale-110 transition-transform" />
-                  <h3 className="text-xs font-semibold mb-0.5">
-                    Pending Events
-                  </h3>
-                  <p className="text-lg font-bold text-white">
-                    {pendingEvents.length}
-                  </p>
-                </div>
-                <div
-                  onClick={() => setActiveSection("projects")}
-                  className="bg-gray-900/50 p-3 rounded-lg border border-gray-700/40 hover:border-gray-600 transition cursor-pointer group"
-                >
-                  <FolderIcon className="w-7 h-7 mb-1.5 text-gray-400 group-hover:scale-110 transition-transform" />
-                  <h3 className="text-xs font-semibold mb-0.5">
-                    Pending Projects
-                  </h3>
-                  <p className="text-lg font-bold text-white">
-                    {pendingProjects.length}
-                  </p>
-                </div>
-                <div
-                  onClick={() => setActiveSection("research")}
-                  className="bg-gray-900/50 p-3 rounded-lg border border-gray-700/40 hover:border-gray-600 transition cursor-pointer group"
-                >
-                  <ChartBarIcon className="w-7 h-7 mb-1.5 text-gray-400 group-hover:scale-110 transition-transform" />
-                  <h3 className="text-xs font-semibold mb-0.5">
-                    Pending Research
-                  </h3>
-                  <p className="text-lg font-bold text-white">
-                    {pendingResearch.length}
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid md:grid-cols-3 lg:grid-cols-2 gap-3">
-                <div className="bg-gray-900/50 backdrop-blur p-3 rounded-lg border border-gray-800">
-                  <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
-                    <ClipboardDocumentCheckIcon className="w-4 h-4 text-gray-400" />
-                    Quick Actions
-                  </h3>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <button
-                      onClick={() => setActiveSection("notices")}
-                      className="bg-white/5 hover:bg-white/10 border border-gray-700 p-1.5 rounded-lg transition flex items-center gap-1 text-xs font-medium"
-                    >
-                      <PlusCircleIcon className="w-3 h-3" /> Notice
-                    </button>
-                    <button
-                      onClick={() => setActiveSection("blogs")}
-                      className="bg-white/5 hover:bg-white/10 border border-gray-700 p-1.5 rounded-lg transition flex items-center gap-1 text-xs font-medium"
-                    >
-                      <PlusCircleIcon className="w-3 h-3" /> Blog
-                    </button>
-                    <button
-                      onClick={() => setActiveSection("projects")}
-                      className="bg-white/5 hover:bg-white/10 border border-gray-700 p-1.5 rounded-lg transition flex items-center gap-1 text-xs font-medium"
-                    >
-                      <PlusCircleIcon className="w-3 h-3" /> Project
-                    </button>
-                    <button
-                      onClick={() => setActiveSection("events")}
-                      className="bg-white/5 hover:bg-white/10 border border-gray-700 p-1.5 rounded-lg transition flex items-center gap-1 text-xs font-medium"
-                    >
-                      <PlusCircleIcon className="w-3 h-3" /> Event
-                    </button>
-                    <button
-                      onClick={() => setActiveSection("gallery")}
-                      className="bg-white/5 hover:bg-white/10 border border-gray-700 p-1.5 rounded-lg transition flex items-center gap-1 text-xs font-medium"
-                    >
-                      <PlusCircleIcon className="w-3 h-3" /> Gallery
-                    </button>
-                    <button
-                      onClick={() => setActiveSection("research")}
-                      className="bg-white/5 hover:bg-white/10 border border-gray-700 p-1.5 rounded-lg transition flex items-center gap-1 text-xs font-medium"
-                    >
-                      <PlusCircleIcon className="w-3 h-3" /> Research
-                    </button>
-                    <button
-                      onClick={() => setActiveSection("tasks")}
-                      className="bg-white/5 hover:bg-white/10 border border-gray-700 p-1.5 rounded-lg transition flex items-center gap-1 text-xs font-medium col-span-2"
-                    >
-                      <PlusCircleIcon className="w-3 h-3" /> Assign Task
-                    </button>
-                  </div>
-                </div>
-                <div className="bg-gray-900/50 backdrop-blur p-3 rounded-lg border border-gray-800">
-                  <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
-                    <ChartBarIcon className="w-4 h-4 text-gray-400" />
-                    Content Stats
-                  </h3>
-                  <div className="space-y-1">
-                    <div className="flex justify-between text-xs">
-                      <span className="text-gray-400">Blogs:</span>
-                      <span className="font-semibold text-white">
-                        {pendingBlogs.length}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-gray-400">Notices:</span>
-                      <span className="font-semibold text-white">
-                        {pendingNotices.length}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-gray-400">Events:</span>
-                      <span className="font-semibold text-white">
-                        {pendingEvents.length}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-gray-400">Projects:</span>
-                      <span className="font-semibold text-white">
-                        {pendingProjects.length}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-gray-400">Research:</span>
-                      <span className="font-semibold text-white">
-                        {pendingResearch.length}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Analytics Charts Section */}
-              {analyticsLoading ? (
-                <div className="bg-gray-900/50 backdrop-blur p-8 rounded-lg border border-gray-800 text-center">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto"></div>
-                  <p className="text-gray-400 mt-2">Loading analytics...</p>
-                </div>
-              ) : analyticsData ? (
-                <div className="space-y-4">
-                  {/* Analytics Stats Cards */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="bg-gray-900/50 p-4 rounded-lg border border-gray-700/40">
-                      <div className="text-sm text-gray-400 mb-1">
-                        Total Visitors
-                      </div>
-                      <div className="text-2xl font-bold text-white">
-                        {analyticsData.summary?.visitors?.value?.toLocaleString() ||
-                          0}
-                      </div>
-                      {analyticsData.summary?.visitors?.change !==
-                        undefined && (
-                        <div className="text-xs text-gray-400 mt-1">
-                          {analyticsData.summary.visitors.change > 0 ? "+" : ""}
-                          {analyticsData.summary.visitors.change}% vs prev
-                          period
-                        </div>
-                      )}
-                    </div>
-                    <div className="bg-gray-900/50 p-4 rounded-lg border border-gray-700/40">
-                      <div className="text-sm text-gray-400 mb-1">
-                        Page Views
-                      </div>
-                      <div className="text-2xl font-bold text-white">
-                        {analyticsData.summary?.pageviews?.value?.toLocaleString() ||
-                          0}
-                      </div>
-                      {analyticsData.summary?.pageviews?.change !==
-                        undefined && (
-                        <div className="text-xs text-gray-400 mt-1">
-                          {analyticsData.summary.pageviews.change > 0
-                            ? "+"
-                            : ""}
-                          {analyticsData.summary.pageviews.change}% vs prev
-                          period
-                        </div>
-                      )}
-                    </div>
-                    <div className="bg-gray-900/50 p-4 rounded-lg border border-gray-700/40">
-                      <div className="text-sm text-gray-400 mb-1">
-                        Total Visits
-                      </div>
-                      <div className="text-2xl font-bold text-white">
-                        {analyticsData.summary?.visits?.value?.toLocaleString() ||
-                          0}
-                      </div>
-                      {analyticsData.summary?.visits?.change !== undefined && (
-                        <div className="text-xs text-gray-400 mt-1">
-                          {analyticsData.summary.visits.change > 0 ? "+" : ""}
-                          {analyticsData.summary.visits.change}% vs prev period
-                        </div>
-                      )}
-                    </div>
-                    <div className="bg-gray-900/50 p-4 rounded-lg border border-gray-700/40">
-                      <div className="text-sm text-gray-400 mb-1">
-                        Bounce Rate
-                      </div>
-                      <div className="text-2xl font-bold text-white">
-                        {analyticsData.summary?.visits?.value
-                          ? Math.round(
-                              (analyticsData.summary.bounces.value /
-                                analyticsData.summary.visits.value) *
-                                100
-                            )
-                          : 0}
-                        %
-                      </div>
-                      {analyticsData.summary?.bounces?.change !== undefined && (
-                        <div className="text-xs text-gray-400 mt-1">
-                          {analyticsData.summary.bounces.change > 0 ? "+" : ""}
-                          {analyticsData.summary.bounces.change}% vs prev period
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Charts */}
-                  <div className="space-y-4">
-                    {/* Top row - Page views and Countries */}
-                    <div className="grid md:grid-cols-2 gap-4">
-                      {analyticsData.pages &&
-                        analyticsData.pages.length > 0 && (
-                          <ChartCard
-                            title="Top Pages (Last 7 Days)"
-                            data={analyticsData.pages.slice(0, 5)}
-                            type="bar"
-                            color="#3B82F6"
-                            height={250}
-                          />
-                        )}
-                      {analyticsData.countries &&
-                        analyticsData.countries.length > 0 && (
-                          <ChartCard
-                            title="Visitors by Country"
-                            data={analyticsData.countries.slice(0, 5)}
-                            type="bar"
-                            color="#10B981"
-                            height={250}
-                          />
-                        )}
-                    </div>
-
-                    {/* Second row - Devices and Browsers */}
-                    <div className="grid md:grid-cols-2 gap-4">
-                      {analyticsData.devices &&
-                        analyticsData.devices.length > 0 && (
-                          <ChartCard
-                            title="Devices"
-                            data={analyticsData.devices.slice(0, 5)}
-                            type="bar"
-                            color="#8B5CF6"
-                            height={250}
-                          />
-                        )}
-                      {analyticsData.browsers &&
-                        analyticsData.browsers.length > 0 && (
-                          <ChartCard
-                            title="Browsers"
-                            data={analyticsData.browsers.slice(0, 5)}
-                            type="bar"
-                            color="#F59E0B"
-                            height={250}
-                          />
-                        )}
-                    </div>
-
-                    {/* Third row - Referrers and Operating Systems */}
-                    <div className="grid md:grid-cols-2 gap-4">
-                      {analyticsData.referrers &&
-                        analyticsData.referrers.length > 0 && (
-                          <ChartCard
-                            title="Top Referrers"
-                            data={analyticsData.referrers.slice(0, 5)}
-                            type="bar"
-                            color="#EC4899"
-                            height={250}
-                          />
-                        )}
-                      {analyticsData.os && analyticsData.os.length > 0 && (
-                        <ChartCard
-                          title="Operating Systems"
-                          data={analyticsData.os.slice(0, 5)}
-                          type="bar"
-                          color="#14B8A6"
-                          height={250}
-                        />
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="bg-gray-900/50 backdrop-blur p-8 rounded-lg border border-gray-800 text-center">
-                  <PresentationChartLineIcon className="w-12 h-12 text-gray-600 mx-auto mb-2" />
-                  <p className="text-gray-400">Analytics data unavailable</p>
-                  <p className="text-sm text-gray-500 mt-1">
-                    Configure Umami in .env file
-                  </p>
-                </div>
-              )}
-
-              <div className="bg-gray-900/50 backdrop-blur p-4 rounded-lg border border-gray-800">
-                <h3 className="text-lg font-semibold mb-3">Latest Blogs</h3>
-                <div className="space-y-2">
-                  {latestBlogs.slice(0, 5).map((b: any) => (
-                    <div
-                      key={b.id}
-                      className="flex items-center justify-between bg-gray-950 border border-gray-800 rounded p-2"
-                    >
-                      <div>
-                        <div className="font-semibold text-sm">{b.title}</div>
-                        <div className="text-xs text-gray-400">
-                          by {b.author_username} • {b.status}
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                  {/* Enrollment Status Control */}
+                  <div className={`${dashboardStyles.surface} bg-gray-900/60 p-4 rounded-lg border border-gray-700/50`}>
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <UserPlusIcon className="w-6 h-6 text-indigo-400 shrink-0" />
+                        <div>
+                          <h3 className="text-base font-semibold text-white">
+                            Enrollment Status
+                          </h3>
+                          <p className="text-sm text-gray-400">
+                            {intakeStatus?.is_open
+                              ? "Students can currently submit applications"
+                              : "Enrollment is currently closed"}
+                          </p>
                         </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeSection === "projects" && (
-            <AdminProjectsCrud
-              useProjectsHook={useProjects}
-              role={role}
-              toast={toast}
-            />
-          )}
-          {activeSection === "events" && (
-            <AdminEventsCrud
-              useEventsHook={useEvents}
-              role={role}
-              toast={toast}
-            />
-          )}
-          {activeSection === "notices" && (
-            <AdminNoticesCrud
-              useNoticesHook={useNotices}
-              role={role}
-              toast={toast}
-            />
-          )}
-          {activeSection === "blogs" && (
-            <AdminBlogsCrud useBlogsHook={useBlogs} role={role} toast={toast} />
-          )}
-          {activeSection === "gallery" && <AdminGalleryCrud toast={toast} />}
-          {activeSection === "research" && (
-            <ResearchSection
-              myResearch={myResearch}
-              onCreateClick={() => setShowCreateResearchModal(true)}
-              onEditClick={(research) => {
-                setEditingResearch(research);
-                setShowEditResearchModal(true);
-              }}
-              onDeleteClick={handleDeleteResearch}
-              isAdmin={true}
-              onApprove={handleApproveResearch}
-              onReject={handleRejectResearch}
-            />
-          )}
-
-          {activeSection === "lag-admin" && <LagAdminSection />}
-
-          {activeSection === "lag-verify" && <LagVerificationSection />}
-
-          {activeSection === "lag-inventory" && <LagInventorySection />}
-
-          {activeSection === "users" && (
-            <UsersCrud
-              usersApi={usersApi}
-              toast={toast}
-              isCreatingUser={isCreatingUser}
-              cm={{
-                cmUsername,
-                setCmUsername,
-                cmEmail,
-                setCmEmail,
-                cmPhone,
-                setCmPhone,
-                cmFirst,
-                setCmFirst,
-                cmLast,
-                setCmLast,
-                cmRole,
-                setCmRole,
-                cmPosition,
-                setCmPosition,
-                cmStart,
-                setCmStart,
-                cmTenure,
-                setCmTenure,
-                cmPhoto,
-                setCmPhoto,
-                cmPhotoFile,
-                setCmPhotoFile,
-                cmLinkedIn,
-                setCmLinkedIn,
-                cmGithub,
-                setCmGithub,
-                cmAmbYear,
-                setCmAmbYear,
-                cmAlumYear,
-                setCmAlumYear,
-              }}
-              createUser={createCommitteeMember}
-              userMsg={userMsg}
-              mode="committee"
-            />
-          )}
-
-          {activeSection === "ambassadors-alumni" && (
-            <UsersCrud
-              usersApi={usersApi}
-              toast={toast}
-              isCreatingUser={isCreatingUser}
-              cm={{
-                cmUsername,
-                setCmUsername,
-                cmEmail,
-                setCmEmail,
-                cmPhone,
-                setCmPhone,
-                cmFirst,
-                setCmFirst,
-                cmLast,
-                setCmLast,
-                cmRole,
-                setCmRole,
-                cmPosition,
-                setCmPosition,
-                cmStart,
-                setCmStart,
-                cmTenure,
-                setCmTenure,
-                cmPhoto,
-                setCmPhoto,
-                cmPhotoFile,
-                setCmPhotoFile,
-                cmLinkedIn,
-                setCmLinkedIn,
-                cmGithub,
-                setCmGithub,
-                cmAmbYear,
-                setCmAmbYear,
-                cmAlumYear,
-                setCmAlumYear,
-              }}
-              createUser={createCommitteeMember}
-              userMsg={userMsg}
-              mode="ambassadors-alumni"
-            />
-          )}
-
-          {activeSection === "tasks" && (
-            <div className="max-w-5xl mx-auto">
-              <div className="flex items-center justify-between mb-6">
-                <h1 className="text-3xl font-bold flex items-center gap-3">
-                  <ClipboardDocumentCheckIcon className="w-8 h-8 text-yellow-400" />
-                  Tasks
-                </h1>
-                <button
-                  onClick={() => setShowTaskModal(true)}
-                  className="bg-yellow-600/20 hover:bg-yellow-600/30 border border-yellow-500/30 px-4 py-2 rounded-lg"
-                >
-                  New Task
-                </button>
-              </div>
-
-              <div className="bg-gray-900/50 backdrop-blur p-6 rounded-xl border border-gray-800">
-                <h3 className="text-xl font-semibold mb-4">
-                  Pending Task Submissions
-                </h3>
-                <div className="space-y-3">
-                  {pendingSubs.length === 0 ? (
-                    <p className="text-gray-400 text-center py-4">
-                      No pending submissions
-                    </p>
-                  ) : (
-                    pendingSubs.map((s: any) => (
-                      <div
-                        key={s.id}
-                        className="bg-gray-950 border border-gray-800 rounded p-3 flex items-center justify-between"
-                      >
-                        <div className="min-w-0">
-                          <div className="font-semibold truncate">
-                            {s.task?.title ||
-                              s.task_title ||
-                              `Submission ${s.id}`}
-                          </div>
-                          <div className="text-xs text-gray-400 truncate">
-                            by {s.submitted_by_username}
-                          </div>
-                        </div>
-                        <div className="flex gap-2">
-                          <button
-                            className="bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded text-sm"
-                            onClick={async () => {
-                              try {
-                                // If task is not expanded, fetch details for richer preview
-                                if (
-                                  !s.task ||
-                                  (typeof s.task === "string" && s.task)
-                                ) {
-                                  const taskId =
-                                    typeof s.task === "string"
-                                      ? s.task
-                                      : s.task?.id;
-                                  if (taskId) {
-                                    const r = await authedFetch(
-                                      `${base}/api/tasks/tasks/${taskId}/`
-                                    );
-                                    if (r.ok) {
-                                      const task = await r.json();
-                                      setPreviewSub({ ...s, task });
-                                      return;
-                                    }
-                                  }
-                                }
-                              } catch {}
-                              setPreviewSub(s);
-                            }}
+                      <div className="flex items-center gap-3">
+                        <div className="text-right">
+                          <div className="text-sm text-gray-400">Status</div>
+                          <div
+                            className={`text-lg font-bold ${intakeStatus?.is_open
+                                ? "text-green-400"
+                                : "text-red-400"
+                              }`}
                           >
-                            Preview
-                          </button>
-                          <button
-                            className="bg-green-600 hover:bg-green-700 px-3 py-1 rounded text-sm"
-                            onClick={() => reviewSubmission(s.id, "approve")}
-                          >
-                            Approve
-                          </button>
-                          <button
-                            className="bg-red-600 hover:bg-red-700 px-3 py-1 rounded text-sm"
-                            onClick={() => reviewSubmission(s.id, "reject")}
-                          >
-                            Reject
-                          </button>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-6 bg-gray-900/50 backdrop-blur p-6 rounded-xl border border-gray-800">
-                <h3 className="text-xl font-semibold mb-4">All Tasks</h3>
-                <div className="space-y-2">
-                  {tasks.length === 0 ? (
-                    <p className="text-gray-400">No tasks yet</p>
-                  ) : (
-                    tasks.map((t: any) => (
-                      <div
-                        key={t.id}
-                        className="bg-gray-950 border border-gray-800 rounded p-3 flex items-center justify-between"
-                      >
-                        <div className="min-w-0">
-                          <div className="font-semibold truncate">
-                            {t.title}
-                          </div>
-                          <div className="text-xs text-gray-400 truncate">
-                            to {t.assigned_to_username}{" "}
-                            {t.due_date ? `• due ${t.due_date}` : ""}
+                            {intakeStatus?.is_open ? "OPEN" : "CLOSED"}
                           </div>
                         </div>
-                        <span
-                          className={`px-2 py-1 rounded text-xs font-bold ${
-                            t.status === "OPEN"
-                              ? "bg-yellow-900/40 text-yellow-200"
-                              : "bg-green-900/40 text-green-200"
-                          }`}
+                        <button
+                          onClick={toggleIntakeStatus}
+                          disabled={isTogglingIntake || !intakeStatus}
+                          className={`relative inline-flex items-center h-8 rounded-full w-16 transition-colors duration-200 ease-in-out focus:outline-none ${intakeStatus?.is_open ? "bg-green-600" : "bg-gray-600"
+                            } ${isTogglingIntake || !intakeStatus
+                              ? "opacity-50 cursor-not-allowed"
+                              : "cursor-pointer"
+                            }`}
                         >
-                          {t.status}
-                        </span>
+                          <span
+                            className={`inline-block w-6 h-6 transform transition-transform duration-200 ease-in-out bg-white rounded-full ${intakeStatus?.is_open
+                                ? "translate-x-9"
+                                : "translate-x-1"
+                              }`}
+                          />
+                        </button>
                       </div>
-                    ))
-                  )}
-                </div>
-              </div>
-
-              {previewSub && (
-                <div
-                  className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
-                  onClick={() => setPreviewSub(null)}
-                >
-                  <div
-                    className="max-w-2xl w-full bg-gray-900 border border-gray-800 rounded-xl p-6"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <div className="flex items-start justify-between mb-4">
-                      <div>
-                        <h3 className="text-xl font-semibold mb-1">
-                          {previewSub.task?.title ||
-                            previewSub.task_title ||
-                            `Submission ${previewSub.id}`}
-                        </h3>
-                        <p className="text-xs text-gray-400">
-                          by {previewSub.submitted_by_username} •{" "}
-                          {new Date(previewSub.created_at).toLocaleString()}
+                    </div>
+                    {intakeStatus?.message && (
+                      <div className="mt-3 p-3 bg-gray-900/50 rounded-lg">
+                        <p className="text-sm text-gray-300">
+                          <span className="font-semibold">Message: </span>
+                          {intakeStatus.message}
                         </p>
                       </div>
-                      <button
-                        className="text-gray-400 hover:text-white"
-                        onClick={() => setPreviewSub(null)}
-                      >
-                        ×
-                      </button>
+                    )}
+                    {intakeStatus?.end_date && intakeStatus.is_open && (
+                      <div className="mt-2 text-sm text-gray-400">
+                        Deadline:{" "}
+                        {new Date(intakeStatus.end_date).toLocaleString("en-NP", {
+                          timeZone: "Asia/Kathmandu",
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        })}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Ambassador Enrollment Status Control */}
+                  <div className={`${dashboardStyles.surface} bg-gray-900/60 p-4 rounded-lg border border-gray-700/50`}>
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <UserPlusIcon className="w-6 h-6 text-amber-400 shrink-0" />
+                        <div>
+                          <h3 className="text-base font-semibold text-white">
+                            Ambassador Enrollment Status
+                          </h3>
+                          <p className="text-sm text-gray-400">
+                            {ambIntakeStatus?.is_open
+                              ? "Ambassadors can currently submit applications"
+                              : "Ambassador enrollment is currently closed"}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="text-right">
+                          <div className="text-sm text-gray-400">Status</div>
+                          <div
+                            className={`text-lg font-bold ${ambIntakeStatus?.is_open
+                                ? "text-green-400"
+                                : "text-red-400"
+                              }`}
+                          >
+                            {ambIntakeStatus?.is_open ? "OPEN" : "CLOSED"}
+                          </div>
+                        </div>
+                        <button
+                          onClick={toggleAmbIntakeStatus}
+                          disabled={isTogglingAmbIntake || !ambIntakeStatus}
+                          className={`relative inline-flex items-center h-8 rounded-full w-16 transition-colors duration-200 ease-in-out focus:outline-none ${ambIntakeStatus?.is_open ? "bg-green-600" : "bg-gray-600"
+                            } ${isTogglingAmbIntake || !ambIntakeStatus
+                              ? "opacity-50 cursor-not-allowed"
+                              : "cursor-pointer"
+                            }`}
+                        >
+                          <span
+                            className={`inline-block w-6 h-6 transform transition-transform duration-200 ease-in-out bg-white rounded-full ${ambIntakeStatus?.is_open
+                                ? "translate-x-9"
+                                : "translate-x-1"
+                              }`}
+                          />
+                        </button>
+                      </div>
                     </div>
-
-                    {(() => {
-                      const taskDesc =
-                        previewSub.task?.description ||
-                        previewSub.task_description;
-                      const taskDue =
-                        previewSub.task?.due_date || previewSub.task_due_date;
-                      if (!taskDesc && !taskDue) return null;
-                      return (
-                        <div className="mb-4 text-sm text-gray-300 space-y-1">
-                          {taskDesc && (
-                            <div>
-                              <span className="text-gray-400">
-                                Task Description:
-                              </span>{" "}
-                              {taskDesc}
-                            </div>
-                          )}
-                          {taskDue && (
-                            <div>
-                              <span className="text-gray-400">
-                                Assigned Deadline:
-                              </span>{" "}
-                              {new Date(taskDue).toLocaleDateString()}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })()}
-
-                    {previewSub.content && (
-                      <div className="mb-4">
-                        <div className="text-sm text-gray-400 mb-1">
-                          Submission Notes
-                        </div>
-                        <div className="whitespace-pre-wrap bg-gray-950 border border-gray-800 rounded p-3 text-gray-200 text-sm">
-                          {previewSub.content}
-                        </div>
+                    {ambIntakeStatus?.message && (
+                      <div className="mt-3 p-3 bg-gray-900/50 rounded-lg">
+                        <p className="text-sm text-gray-300">
+                          <span className="font-semibold">Message: </span>
+                          {ambIntakeStatus.message}
+                        </p>
                       </div>
                     )}
-
-                    {previewSub.attachment && (
-                      <div className="mb-4">
-                        <div className="text-sm text-gray-400 mb-1">
-                          Attachment
-                        </div>
-                        {(() => {
-                          const raw = String(previewSub.attachment || "");
-                          const pathOnly = raw.split("?")[0];
-                          const isImage = /\.(png|jpe?g|gif|webp|svg)$/i.test(
-                            pathOnly
-                          );
-                          const isPdf = /\.(pdf)$/i.test(pathOnly);
-                          const url = raw.startsWith("http")
-                            ? raw
-                            : `${
-                                process.env.NEXT_PUBLIC_BACKEND_URL ||
-                                "http://localhost:8000"
-                              }${raw}`;
-                          if (isImage) {
-                            return (
-                              <img
-                                src={url}
-                                alt="Submission attachment preview"
-                                className="max-h-80 rounded border border-gray-800"
-                              />
-                            );
-                          }
-                          if (isPdf) {
-                            return (
-                              <div className="border border-gray-800 rounded overflow-hidden">
-                                <iframe
-                                  src={`${url}#toolbar=1`}
-                                  className="w-full h-96 bg-white"
-                                ></iframe>
-                              </div>
-                            );
-                          }
-                          return (
-                            <a
-                              href={url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-2 text-blue-400 hover:text-blue-300 text-sm bg-blue-500/10 px-3 py-1.5 rounded"
-                            >
-                              Open Attachment
-                            </a>
-                          );
-                        })()}
+                    {ambIntakeStatus?.end_date && ambIntakeStatus.is_open && (
+                      <div className="mt-2 text-sm text-gray-400">
+                        Deadline:{" "}
+                        {new Date(ambIntakeStatus.end_date).toLocaleString("en-NP", {
+                          timeZone: "Asia/Kathmandu",
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        })}
                       </div>
                     )}
+                  </div>
 
-                    <div className="flex items-center justify-end gap-2 pt-2">
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                  <div
+                    onClick={() => setActiveSection("notices")}
+                    className={`${dashboardStyles.surface} ${dashboardStyles.stat} bg-gray-900/50 p-3 rounded-lg border border-gray-700/40 hover:border-gray-600 transition cursor-pointer group`}
+                  >
+                    <span className={`${dashboardStyles.statIcon} bg-indigo-500`}>
+                      <BellIcon className="w-7 h-7 mb-1.5 text-gray-400 group-hover:scale-110 transition-transform" />
+                    </span>
+                    <span className={`${dashboardStyles.statBadge} bg-indigo-500/20 text-indigo-300`}>Pending</span>
+                    <h3 className="text-xs font-semibold mb-0.5">
+                      Pending Notices
+                    </h3>
+                    <p className="text-lg font-bold text-white">
+                      {pendingNotices.length}
+                    </p>
+                  </div>
+                  <div
+                    onClick={() => setActiveSection("blogs")}
+                    className={`${dashboardStyles.surface} ${dashboardStyles.stat} bg-gray-900/50 p-3 rounded-lg border border-gray-700/40 hover:border-gray-600 transition cursor-pointer group`}
+                  >
+                    <span className={`${dashboardStyles.statIcon} bg-rose-500`}>
+                      <DocumentTextIcon className="w-7 h-7 mb-1.5 text-gray-400 group-hover:scale-110 transition-transform" />
+                    </span>
+                    <span className={`${dashboardStyles.statBadge} bg-rose-500/20 text-rose-300`}>Pending</span>
+                    <h3 className="text-xs font-semibold mb-0.5">
+                      Pending Blogs
+                    </h3>
+                    <p className="text-lg font-bold text-white">
+                      {pendingBlogs.length}
+                    </p>
+                  </div>
+                  <div
+                    onClick={() => setActiveSection("events")}
+                    className={`${dashboardStyles.surface} ${dashboardStyles.stat} bg-gray-900/50 p-3 rounded-lg border border-gray-700/40 hover:border-gray-600 transition cursor-pointer group`}
+                  >
+                    <span className={`${dashboardStyles.statIcon} bg-blue-500`}>
+                      <CalendarIcon className="w-7 h-7 mb-1.5 text-gray-400 group-hover:scale-110 transition-transform" />
+                    </span>
+                    <span className={`${dashboardStyles.statBadge} bg-blue-500/20 text-blue-300`}>Pending</span>
+                    <h3 className="text-xs font-semibold mb-0.5">
+                      Pending Events
+                    </h3>
+                    <p className="text-lg font-bold text-white">
+                      {pendingEvents.length}
+                    </p>
+                  </div>
+                  <div
+                    onClick={() => setActiveSection("projects")}
+                    className={`${dashboardStyles.surface} ${dashboardStyles.stat} bg-gray-900/50 p-3 rounded-lg border border-gray-700/40 hover:border-gray-600 transition cursor-pointer group`}
+                  >
+                    <span className={`${dashboardStyles.statIcon} bg-emerald-500`}>
+                      <FolderIcon className="w-7 h-7 mb-1.5 text-gray-400 group-hover:scale-110 transition-transform" />
+                    </span>
+                    <span className={`${dashboardStyles.statBadge} bg-emerald-500/20 text-emerald-300`}>Pending</span>
+                    <h3 className="text-xs font-semibold mb-0.5">
+                      Pending Projects
+                    </h3>
+                    <p className="text-lg font-bold text-white">
+                      {pendingProjects.length}
+                    </p>
+                  </div>
+                  <div
+                    onClick={() => setActiveSection("research")}
+                    className={`${dashboardStyles.surface} ${dashboardStyles.stat} bg-gray-900/50 p-3 rounded-lg border border-gray-700/40 hover:border-gray-600 transition cursor-pointer group`}
+                  >
+                    <span className={`${dashboardStyles.statIcon} bg-amber-500`}>
+                      <ChartBarIcon className="w-7 h-7 mb-1.5 text-gray-400 group-hover:scale-110 transition-transform" />
+                    </span>
+                    <span className={`${dashboardStyles.statBadge} bg-amber-500/20 text-amber-300`}>Pending</span>
+                    <h3 className="text-xs font-semibold mb-0.5">
+                      Pending Research
+                    </h3>
+                    <p className="text-lg font-bold text-white">
+                      {pendingResearch.length}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid lg:grid-cols-2 gap-5">
+                  <div className={`${dashboardStyles.surface} ${dashboardStyles.quickActions} bg-gray-900/50 backdrop-blur p-4 rounded-lg border border-gray-800`}>
+                    <h3 className="text-base font-semibold mb-4 flex items-center gap-2">
+                      <ClipboardDocumentCheckIcon className="w-4 h-4 text-gray-400" />
+                      Quick Actions
+                    </h3>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                       <button
-                        className="bg-green-600 hover:bg-green-700 px-4 py-2 rounded"
-                        onClick={async () => {
-                          await reviewSubmission(previewSub.id, "approve");
-                          setPreviewSub(null);
-                        }}
+                        onClick={() => setActiveSection("notices")}
+                        className="bg-indigo-700 hover:bg-indigo-600 border border-gray-700 p-1.5 rounded-lg transition flex items-center gap-1 text-xs font-medium"
                       >
-                        Approve
+                        <PlusCircleIcon className="w-3 h-3" /> Notice
                       </button>
                       <button
-                        className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded"
-                        onClick={async () => {
-                          await reviewSubmission(previewSub.id, "reject");
-                          setPreviewSub(null);
-                        }}
+                        onClick={() => setActiveSection("blogs")}
+                        className="bg-rose-700 hover:bg-rose-600 border border-gray-700 p-1.5 rounded-lg transition flex items-center gap-1 text-xs font-medium"
                       >
-                        Reject
+                        <PlusCircleIcon className="w-3 h-3" /> Blog
+                      </button>
+                      <button
+                        onClick={() => setActiveSection("projects")}
+                        className="bg-emerald-700 hover:bg-emerald-600 border border-gray-700 p-1.5 rounded-lg transition flex items-center gap-1 text-xs font-medium"
+                      >
+                        <PlusCircleIcon className="w-3 h-3" /> Project
+                      </button>
+                      <button
+                        onClick={() => setActiveSection("events")}
+                        className="bg-blue-700 hover:bg-blue-600 border border-gray-700 p-1.5 rounded-lg transition flex items-center gap-1 text-xs font-medium"
+                      >
+                        <PlusCircleIcon className="w-3 h-3" /> Event
+                      </button>
+                      <button
+                        onClick={() => setActiveSection("gallery")}
+                        className="bg-teal-700 hover:bg-teal-600 border border-gray-700 p-1.5 rounded-lg transition flex items-center gap-1 text-xs font-medium"
+                      >
+                        <PlusCircleIcon className="w-3 h-3" /> Gallery
+                      </button>
+                      <button
+                        onClick={() => setActiveSection("research")}
+                        className="bg-amber-700 hover:bg-amber-600 border border-gray-700 p-1.5 rounded-lg transition flex items-center gap-1 text-xs font-medium"
+                      >
+                        <PlusCircleIcon className="w-3 h-3" /> Research
+                      </button>
+                      <button
+                        onClick={() => setActiveSection("tasks")}
+                        className="bg-indigo-700 hover:bg-indigo-600 border border-gray-700 p-1.5 rounded-lg transition flex items-center gap-1 text-xs font-medium col-span-2 sm:col-span-3"
+                      >
+                        <PlusCircleIcon className="w-3 h-3" /> Assign Task
                       </button>
                     </div>
                   </div>
-                </div>
-              )}
-
-              {showTaskModal && (
-                <div
-                  className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
-                  onClick={() => setShowTaskModal(false)}
-                >
-                  <div
-                    className="max-w-lg w-full bg-gray-900 border border-gray-800 rounded-xl p-6"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-xl font-semibold">Create Task</h3>
-                      <button
-                        className="text-gray-400 hover:text-white"
-                        onClick={() => setShowTaskModal(false)}
-                      >
-                        ×
-                      </button>
+                  <div className={`${dashboardStyles.surface} bg-gray-900/50 backdrop-blur p-4 rounded-lg border border-gray-800`}>
+                    <h3 className="text-base font-semibold mb-4 flex items-center gap-2">
+                      <ChartBarIcon className="w-4 h-4 text-gray-400" />
+                      Content Stats
+                    </h3>
+                    <div className="space-y-1">
+                      <div className="flex justify-between text-xs">
+                        <span className="text-gray-400">Blogs:</span>
+                        <span className="font-semibold text-white">
+                          {pendingBlogs.length}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-xs">
+                        <span className="text-gray-400">Notices:</span>
+                        <span className="font-semibold text-white">
+                          {pendingNotices.length}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-xs">
+                        <span className="text-gray-400">Events:</span>
+                        <span className="font-semibold text-white">
+                          {pendingEvents.length}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-xs">
+                        <span className="text-gray-400">Projects:</span>
+                        <span className="font-semibold text-white">
+                          {pendingProjects.length}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-xs">
+                        <span className="text-gray-400">Research:</span>
+                        <span className="font-semibold text-white">
+                          {pendingResearch.length}
+                        </span>
+                      </div>
                     </div>
-                    <form onSubmit={createTask} className="space-y-4">
-                      {taskMsg && (
+                  </div>
+                </div>
+
+                {/* Analytics Charts Section */}
+                {analyticsLoading ? (
+                  <div className={`${dashboardStyles.surface} bg-gray-900/50 backdrop-blur p-8 rounded-lg border border-gray-800 text-center`}>
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto"></div>
+                    <p className="text-gray-400 mt-2">Loading analytics...</p>
+                  </div>
+                ) : analyticsData ? (
+                  <div className="space-y-4">
+                    {/* Analytics Stats Cards */}
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      <div className={`${dashboardStyles.surface} bg-gray-900/50 p-4 rounded-lg border border-gray-700/40`}>
+                        <div className="text-sm text-gray-400 mb-1">
+                          Total Visitors
+                        </div>
+                        <div className="text-2xl font-bold text-white">
+                          {analyticsData.summary?.visitors?.value?.toLocaleString() ||
+                            0}
+                        </div>
+                        {analyticsData.summary?.visitors?.change !==
+                          undefined && (
+                            <div className="text-xs text-gray-400 mt-1">
+                              {analyticsData.summary.visitors.change > 0 ? "+" : ""}
+                              {analyticsData.summary.visitors.change}% vs prev
+                              period
+                            </div>
+                          )}
+                      </div>
+                      <div className={`${dashboardStyles.surface} bg-gray-900/50 p-4 rounded-lg border border-gray-700/40`}>
+                        <div className="text-sm text-gray-400 mb-1">
+                          Page Views
+                        </div>
+                        <div className="text-2xl font-bold text-white">
+                          {analyticsData.summary?.pageviews?.value?.toLocaleString() ||
+                            0}
+                        </div>
+                        {analyticsData.summary?.pageviews?.change !==
+                          undefined && (
+                            <div className="text-xs text-gray-400 mt-1">
+                              {analyticsData.summary.pageviews.change > 0
+                                ? "+"
+                                : ""}
+                              {analyticsData.summary.pageviews.change}% vs prev
+                              period
+                            </div>
+                          )}
+                      </div>
+                      <div className={`${dashboardStyles.surface} bg-gray-900/50 p-4 rounded-lg border border-gray-700/40`}>
+                        <div className="text-sm text-gray-400 mb-1">
+                          Total Visits
+                        </div>
+                        <div className="text-2xl font-bold text-white">
+                          {analyticsData.summary?.visits?.value?.toLocaleString() ||
+                            0}
+                        </div>
+                        {analyticsData.summary?.visits?.change !== undefined && (
+                          <div className="text-xs text-gray-400 mt-1">
+                            {analyticsData.summary.visits.change > 0 ? "+" : ""}
+                            {analyticsData.summary.visits.change}% vs prev period
+                          </div>
+                        )}
+                      </div>
+                      <div className={`${dashboardStyles.surface} bg-gray-900/50 p-4 rounded-lg border border-gray-700/40`}>
+                        <div className="text-sm text-gray-400 mb-1">
+                          Bounce Rate
+                        </div>
+                        <div className="text-2xl font-bold text-white">
+                          {analyticsData.summary?.visits?.value
+                            ? Math.round(
+                              (analyticsData.summary.bounces.value /
+                                analyticsData.summary.visits.value) *
+                              100
+                            )
+                            : 0}
+                          %
+                        </div>
+                        {analyticsData.summary?.bounces?.change !== undefined && (
+                          <div className="text-xs text-gray-400 mt-1">
+                            {analyticsData.summary.bounces.change > 0 ? "+" : ""}
+                            {analyticsData.summary.bounces.change}% vs prev period
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Charts */}
+                    <div className="space-y-4">
+                      {/* Top row - Page views and Countries */}
+                      <div className="grid md:grid-cols-2 gap-4">
+                        {analyticsData.pages &&
+                          analyticsData.pages.length > 0 && (
+                            <ChartCard
+                              title="Top Pages (Last 7 Days)"
+                              data={analyticsData.pages.slice(0, 5)}
+                              type="bar"
+                              color="#3B82F6"
+                              height={250}
+                            />
+                          )}
+                        {analyticsData.countries &&
+                          analyticsData.countries.length > 0 && (
+                            <ChartCard
+                              title="Visitors by Country"
+                              data={analyticsData.countries.slice(0, 5)}
+                              type="bar"
+                              color="#10B981"
+                              height={250}
+                            />
+                          )}
+                      </div>
+
+                      {/* Second row - Devices and Browsers */}
+                      <div className="grid md:grid-cols-2 gap-4">
+                        {analyticsData.devices &&
+                          analyticsData.devices.length > 0 && (
+                            <ChartCard
+                              title="Devices"
+                              data={analyticsData.devices.slice(0, 5)}
+                              type="bar"
+                              color="#8B5CF6"
+                              height={250}
+                            />
+                          )}
+                        {analyticsData.browsers &&
+                          analyticsData.browsers.length > 0 && (
+                            <ChartCard
+                              title="Browsers"
+                              data={analyticsData.browsers.slice(0, 5)}
+                              type="bar"
+                              color="#F59E0B"
+                              height={250}
+                            />
+                          )}
+                      </div>
+
+                      {/* Third row - Referrers and Operating Systems */}
+                      <div className="grid md:grid-cols-2 gap-4">
+                        {analyticsData.referrers &&
+                          analyticsData.referrers.length > 0 && (
+                            <ChartCard
+                              title="Top Referrers"
+                              data={analyticsData.referrers.slice(0, 5)}
+                              type="bar"
+                              color="#EC4899"
+                              height={250}
+                            />
+                          )}
+                        {analyticsData.os && analyticsData.os.length > 0 && (
+                          <ChartCard
+                            title="Operating Systems"
+                            data={analyticsData.os.slice(0, 5)}
+                            type="bar"
+                            color="#14B8A6"
+                            height={250}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className={`${dashboardStyles.surface} bg-gray-900/50 backdrop-blur p-8 rounded-lg border border-gray-800 text-center`}>
+                    <PresentationChartLineIcon className="w-12 h-12 text-gray-600 mx-auto mb-2" />
+                    <p className="text-gray-400">Analytics data unavailable</p>
+                    <p className="text-sm text-gray-500 mt-1">
+                      Configure Umami in .env file
+                    </p>
+                  </div>
+                )}
+
+                <div className={`${dashboardStyles.surface} bg-gray-900/50 backdrop-blur p-4 rounded-lg border border-gray-800`}>
+                  <h3 className="text-lg font-semibold mb-3">Latest Blogs</h3>
+                  <div className="space-y-2">
+                    {latestBlogs.slice(0, 5).map((b: any) => (
+                      <div
+                        key={b.id}
+                        className="flex items-center justify-between bg-slate-900 border border-slate-700 rounded-md p-3"
+                      >
+                        <div>
+                          <div className="font-semibold text-sm">{b.title}</div>
+                          <div className="text-xs text-gray-400">
+                            by {b.author_username} • {b.status}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeSection === "projects" && (
+              <AdminProjectsCrud
+                useProjectsHook={useProjects}
+                role={role}
+                toast={toast}
+              />
+            )}
+            {activeSection === "events" && (
+              <AdminEventsCrud
+                useEventsHook={useEvents}
+                role={role}
+                toast={toast}
+              />
+            )}
+            {activeSection === "notices" && (
+              <AdminNoticesCrud
+                useNoticesHook={useNotices}
+                role={role}
+                toast={toast}
+              />
+            )}
+            {activeSection === "blogs" && (
+              <AdminBlogsCrud useBlogsHook={useBlogs} role={role} toast={toast} />
+            )}
+            {activeSection === "gallery" && <AdminGalleryCrud toast={toast} />}
+            {activeSection === "research" && (
+              <ResearchSection
+                myResearch={myResearch}
+                onCreateClick={() => setShowCreateResearchModal(true)}
+                onEditClick={(research) => {
+                  setEditingResearch(research);
+                  setShowEditResearchModal(true);
+                }}
+                onDeleteClick={handleDeleteResearch}
+                isAdmin={true}
+                onApprove={handleApproveResearch}
+                onReject={handleRejectResearch}
+              />
+            )}
+
+            {activeSection === "lag-admin" && <LagAdminSection />}
+
+            {activeSection === "lag-verify" && <LagVerificationSection />}
+
+            {activeSection === "lag-inventory" && <LagInventorySection />}
+
+            {activeSection === "users" && (
+              <UsersCrud
+                usersApi={usersApi}
+                toast={toast}
+                isCreatingUser={isCreatingUser}
+                cm={{
+                  cmUsername,
+                  setCmUsername,
+                  cmEmail,
+                  setCmEmail,
+                  cmPhone,
+                  setCmPhone,
+                  cmFirst,
+                  setCmFirst,
+                  cmLast,
+                  setCmLast,
+                  cmRole,
+                  setCmRole,
+                  cmPosition,
+                  setCmPosition,
+                  cmStart,
+                  setCmStart,
+                  cmTenure,
+                  setCmTenure,
+                  cmPhoto,
+                  setCmPhoto,
+                  cmPhotoFile,
+                  setCmPhotoFile,
+                  cmLinkedIn,
+                  setCmLinkedIn,
+                  cmGithub,
+                  setCmGithub,
+                  cmAmbYear,
+                  setCmAmbYear,
+                  cmAlumYear,
+                  setCmAlumYear,
+                }}
+                createUser={createCommitteeMember}
+                userMsg={userMsg}
+                mode="committee"
+              />
+            )}
+
+            {activeSection === "ambassadors-alumni" && (
+              <UsersCrud
+                usersApi={usersApi}
+                toast={toast}
+                isCreatingUser={isCreatingUser}
+                cm={{
+                  cmUsername,
+                  setCmUsername,
+                  cmEmail,
+                  setCmEmail,
+                  cmPhone,
+                  setCmPhone,
+                  cmFirst,
+                  setCmFirst,
+                  cmLast,
+                  setCmLast,
+                  cmRole,
+                  setCmRole,
+                  cmPosition,
+                  setCmPosition,
+                  cmStart,
+                  setCmStart,
+                  cmTenure,
+                  setCmTenure,
+                  cmPhoto,
+                  setCmPhoto,
+                  cmPhotoFile,
+                  setCmPhotoFile,
+                  cmLinkedIn,
+                  setCmLinkedIn,
+                  cmGithub,
+                  setCmGithub,
+                  cmAmbYear,
+                  setCmAmbYear,
+                  cmAlumYear,
+                  setCmAlumYear,
+                }}
+                createUser={createCommitteeMember}
+                userMsg={userMsg}
+                mode="ambassadors-alumni"
+              />
+            )}
+
+            {activeSection === "tasks" && (
+              <div className={`${dashboardStyles.contentSection} max-w-5xl mx-auto`}>
+                <div className="flex items-center justify-between mb-6">
+                  <h1 className="text-3xl font-bold flex items-center gap-3">
+                    <ClipboardDocumentCheckIcon className="w-8 h-8 text-yellow-400" />
+                    Tasks
+                  </h1>
+                  <button
+                    onClick={() => setShowTaskModal(true)}
+                    className="bg-yellow-600/20 hover:bg-yellow-600/30 border border-yellow-500/30 px-4 py-2 rounded-lg"
+                  >
+                    New Task
+                  </button>
+                </div>
+
+                <div className="bg-gray-900/50 backdrop-blur p-6 rounded-xl border border-gray-800">
+                  <h3 className="text-xl font-semibold mb-4">
+                    Pending Task Submissions
+                  </h3>
+                  <div className="space-y-3">
+                    {pendingSubs.length === 0 ? (
+                      <p className="text-gray-400 text-center py-4">
+                        No pending submissions
+                      </p>
+                    ) : (
+                      pendingSubs.map((s: any) => (
                         <div
-                          className={`p-3 rounded ${
-                            taskMsg.includes("Failed")
-                              ? "bg-red-900/50 text-red-300"
-                              : "bg-green-900/50 text-green-300"
-                          }`}
+                          key={s.id}
+                          className="bg-gray-950 border border-gray-800 rounded p-3 flex items-center justify-between"
                         >
-                          {taskMsg}
+                          <div className="min-w-0">
+                            <div className="font-semibold truncate">
+                              {s.task?.title ||
+                                s.task_title ||
+                                `Submission ${s.id}`}
+                            </div>
+                            <div className="text-xs text-gray-400 truncate">
+                              by {s.submitted_by_username}
+                            </div>
+                          </div>
+                          <div className="flex gap-2">
+                            <button
+                              className="bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded text-sm"
+                              onClick={async () => {
+                                try {
+                                  // If task is not expanded, fetch details for richer preview
+                                  if (
+                                    !s.task ||
+                                    (typeof s.task === "string" && s.task)
+                                  ) {
+                                    const taskId =
+                                      typeof s.task === "string"
+                                        ? s.task
+                                        : s.task?.id;
+                                    if (taskId) {
+                                      const r = await authedFetch(
+                                        `${base}/api/tasks/tasks/${taskId}/`
+                                      );
+                                      if (r.ok) {
+                                        const task = await r.json();
+                                        setPreviewSub({ ...s, task });
+                                        return;
+                                      }
+                                    }
+                                  }
+                                } catch { }
+                                setPreviewSub(s);
+                              }}
+                            >
+                              Preview
+                            </button>
+                            <button
+                              className="bg-green-600 hover:bg-green-700 px-3 py-1 rounded text-sm"
+                              onClick={() => reviewSubmission(s.id, "approve")}
+                            >
+                              Approve
+                            </button>
+                            <button
+                              className="bg-red-600 hover:bg-red-700 px-3 py-1 rounded text-sm"
+                              onClick={() => reviewSubmission(s.id, "reject")}
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-6 bg-gray-900/50 backdrop-blur p-6 rounded-xl border border-gray-800">
+                  <h3 className="text-xl font-semibold mb-4">All Tasks</h3>
+                  <div className="space-y-2">
+                    {tasks.length === 0 ? (
+                      <p className="text-gray-400">No tasks yet</p>
+                    ) : (
+                      tasks.map((t: any) => (
+                        <div
+                          key={t.id}
+                          className="bg-gray-950 border border-gray-800 rounded p-3 flex items-center justify-between"
+                        >
+                          <div className="min-w-0">
+                            <div className="font-semibold truncate">
+                              {t.title}
+                            </div>
+                            <div className="text-xs text-gray-400 truncate">
+                              to {t.assigned_to_username}{" "}
+                              {t.due_date ? `• due ${t.due_date}` : ""}
+                            </div>
+                          </div>
+                          <span
+                            className={`px-2 py-1 rounded text-xs font-bold ${t.status === "OPEN"
+                                ? "bg-yellow-900/40 text-yellow-200"
+                                : "bg-green-900/40 text-green-200"
+                              }`}
+                          >
+                            {t.status}
+                          </span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                {previewSub && (
+                  <div
+                    className={`${dashboardStyles.preview} fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4`}
+                    onClick={() => setPreviewSub(null)}
+                  >
+                    <div
+                      className="max-w-2xl w-full bg-gray-900 border border-gray-800 rounded-xl p-6"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="flex items-start justify-between mb-4">
+                        <div>
+                          <h3 className="text-xl font-semibold mb-1">
+                            {previewSub.task?.title ||
+                              previewSub.task_title ||
+                              `Submission ${previewSub.id}`}
+                          </h3>
+                          <p className="text-xs text-gray-400">
+                            by {previewSub.submitted_by_username} •{" "}
+                            {new Date(previewSub.created_at).toLocaleString()}
+                          </p>
+                        </div>
+                        <button
+                          className="text-gray-400 hover:text-white"
+                          onClick={() => setPreviewSub(null)}
+                        >
+                          ×
+                        </button>
+                      </div>
+
+                      {(() => {
+                        const taskDesc =
+                          previewSub.task?.description ||
+                          previewSub.task_description;
+                        const taskDue =
+                          previewSub.task?.due_date || previewSub.task_due_date;
+                        if (!taskDesc && !taskDue) return null;
+                        return (
+                          <div className="mb-4 text-sm text-gray-300 space-y-1">
+                            {taskDesc && (
+                              <div>
+                                <span className="text-gray-400">
+                                  Task Description:
+                                </span>{" "}
+                                {taskDesc}
+                              </div>
+                            )}
+                            {taskDue && (
+                              <div>
+                                <span className="text-gray-400">
+                                  Assigned Deadline:
+                                </span>{" "}
+                                {new Date(taskDue).toLocaleDateString()}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
+
+                      {previewSub.content && (
+                        <div className="mb-4">
+                          <div className="text-sm text-gray-400 mb-1">
+                            Submission Notes
+                          </div>
+                          <div className="whitespace-pre-wrap bg-gray-950 border border-gray-800 rounded p-3 text-gray-200 text-sm">
+                            {previewSub.content}
+                          </div>
                         </div>
                       )}
-                      <div>
-                        <label className="block text-sm mb-1">Task Title</label>
-                        <input
-                          className="w-full p-3 bg-gray-900 border border-gray-700 rounded"
-                          placeholder="Enter task title"
-                          value={tTitle}
-                          onChange={(e) => setTTitle(e.target.value)}
-                          required
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm mb-1">
-                          Description
-                        </label>
-                        <textarea
-                          className="w-full p-3 bg-gray-900 border border-gray-700 rounded"
-                          placeholder="Describe the task..."
-                          value={tDesc}
-                          onChange={(e) => setTDesc(e.target.value)}
-                          rows={4}
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm mb-1">
-                          Assign to User
-                        </label>
-                        <select
-                          className="w-full p-3 bg-gray-900 border border-gray-700 rounded"
-                          value={tAssignee}
-                          onChange={(e) => setTAssignee(e.target.value)}
-                          required
-                        >
-                          <option value="">Select User</option>
-                          {assignees.map((u: any) => (
-                            <option key={u.id} value={u.id}>
-                              {u.full_name || u.username} • {u.role}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-sm mb-1">Due Date</label>
-                        <input
-                          type="date"
-                          className="w-full p-3 bg-gray-900 border border-gray-700 rounded"
-                          value={tDue}
-                          onChange={(e) => setTDue(e.target.value)}
-                        />
-                      </div>
-                      <div className="flex items-center justify-end gap-2 pt-2">
-                        <button
-                          type="button"
-                          className="px-4 py-2 rounded bg-gray-800 border border-gray-700"
-                          onClick={() => setShowTaskModal(false)}
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="submit"
-                          disabled={isCreatingTask}
-                          className="px-4 py-2 rounded bg-gradient-to-r from-yellow-500 to-orange-600 text-black font-semibold"
-                        >
-                          {isCreatingTask ? "Assigning..." : "Assign Task"}
-                        </button>
-                      </div>
-                    </form>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
 
-          {activeSection === "analytics" && (
-            <div className="w-full">
-              <ComprehensiveAnalyticsDashboard
-                websiteId={
-                  process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID || "your-website-id"
-                }
-              />
-            </div>
-          )}
-
-          {activeSection === "leaderboard" && (
-            <div className="max-w-4xl mx-auto">
-              <h1 className="text-3xl font-bold mb-6 flex items-center gap-3">
-                <TrophyIcon className="w-8 h-8 text-yellow-400" />
-                Leaderboard
-              </h1>
-
-              {/* Tab Navigation */}
-              <div className="flex gap-4 mb-6">
-                <button
-                  onClick={() => setLeaderboardTab("ambassadors")}
-                  className={`flex-1 py-3 px-6 rounded-lg font-semibold transition ${
-                    leaderboardTab === "ambassadors"
-                      ? "bg-green-600 text-white"
-                      : "bg-gray-800 text-gray-400 hover:bg-gray-700"
-                  }`}
-                >
-                  Ambassadors (Current Batch)
-                </button>
-                <button
-                  onClick={() => setLeaderboardTab("alumni")}
-                  className={`flex-1 py-3 px-6 rounded-lg font-semibold transition ${
-                    leaderboardTab === "alumni"
-                      ? "bg-purple-600 text-white"
-                      : "bg-gray-800 text-gray-400 hover:bg-gray-700"
-                  }`}
-                >
-                  Alumni (Top 5)
-                </button>
-              </div>
-
-              {/* Ambassadors Tab */}
-              {leaderboardTab === "ambassadors" && (
-                <div className="bg-gray-900/50 backdrop-blur p-6 rounded-xl border border-gray-800">
-                  <div className="space-y-3">
-                    {ambassadorsLeaderboard.length === 0 ? (
-                      <p className="text-gray-400 text-center py-8">
-                        No ambassadors in current batch
-                      </p>
-                    ) : (
-                      ambassadorsLeaderboard.map((user, _index) => (
-                        <div
-                          key={user.id}
-                          className="flex items-center gap-4 p-4 bg-gray-950 rounded-lg border border-gray-800"
-                        >
-                          <div
-                            className={`w-10 h-10 rounded-full flex items-center justify-center font-bold ${
-                              _index === 0
-                                ? "bg-yellow-500 text-gray-900"
-                                : _index === 1
-                                ? "bg-gray-400 text-gray-900"
-                                : _index === 2
-                                ? "bg-orange-600 text-white"
-                                : "bg-gray-700 text-gray-300"
-                            }`}
-                          >
-                            {_index + 1}
+                      {previewSub.attachment && (
+                        <div className="mb-4">
+                          <div className="text-sm text-gray-400 mb-1">
+                            Attachment
                           </div>
-                          {user.photo && (
-                            <img
-                              src={
-                                user.photo.startsWith("http")
-                                  ? user.photo
-                                  : `${base}${user.photo}`
-                              }
-                              alt={user.full_name || user.username}
-                              className="w-12 h-12 rounded-full object-cover border-2 border-gray-700"
-                            />
-                          )}
-                          <div className="flex-1">
-                            <h3 className="font-semibold">
-                              {user.full_name || user.username}
-                            </h3>
-                            <p className="text-sm text-gray-400">
-                              {user.blogs || 0} blogs,{" "}
-                              {user.tasks_completed || 0} tasks
-                            </p>
-                          </div>
-                          <div className="text-right">
-                            <p className="text-2xl font-bold text-yellow-400">
-                              {user.points || 0}
-                            </p>
-                            <p className="text-xs text-gray-400">points</p>
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Alumni Tab */}
-              {leaderboardTab === "alumni" && (
-                <div className="bg-gray-900/50 backdrop-blur p-6 rounded-xl border border-gray-800">
-                  <div className="space-y-3">
-                    {alumniLeaderboard.length === 0 ? (
-                      <p className="text-gray-400 text-center py-8">
-                        No alumni data available
-                      </p>
-                    ) : (
-                      alumniLeaderboard.map((user, index) => (
-                        <div
-                          key={user.id}
-                          className="flex items-center gap-4 p-4 bg-gray-950 rounded-lg border border-gray-800"
-                        >
-                          <div
-                            className={`w-10 h-10 rounded-full flex items-center justify-center font-bold ${
-                              index === 0
-                                ? "bg-yellow-500 text-gray-900"
-                                : index === 1
-                                ? "bg-gray-400 text-gray-900"
-                                : index === 2
-                                ? "bg-orange-600 text-white"
-                                : "bg-gray-700 text-gray-300"
-                            }`}
-                          >
-                            {index + 1}
-                          </div>
-                          {user.photo && (
-                            <img
-                              src={
-                                user.photo.startsWith("http")
-                                  ? user.photo
-                                  : `${base}${user.photo}`
-                              }
-                              alt={user.full_name || user.username}
-                              className="w-12 h-12 rounded-full object-cover border-2 border-gray-700"
-                            />
-                          )}
-                          <div className="flex-1">
-                            <h3 className="font-semibold">
-                              {user.full_name || user.username}
-                            </h3>
-                            <p className="text-sm text-gray-400">
-                              Batch {user.batch_year_bs} • {user.blogs || 0}{" "}
-                              blogs
-                            </p>
-                          </div>
-                          <div className="text-right">
-                            <p className="text-2xl font-bold text-yellow-400">
-                              {user.points || 0}
-                            </p>
-                            <p className="text-xs text-gray-400">points</p>
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-
-  {/* Intake Opening Dialog */}
-  {showIntakeDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4">
-          <div className="bg-[#1a1f3a] rounded-2xl shadow-2xl max-w-2xl w-full border border-indigo-700 max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-gray-700">
-              <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-bold text-indigo-400 flex items-center gap-2">
-                  <UserPlusIcon className="w-7 h-7" />
-                  Open Enrollment
-                </h2>
-                <button
-                  onClick={() => {
-                    setShowIntakeDialog(false);
-                    setIntakeStartDate("");
-                    setIntakeEndDate("");
-                    setCreateNewBatch(false);
-                    setSelectedBatches([]);
-                  }}
-                  className="text-gray-400 hover:text-white transition"
-                >
-                  <XMarkIcon className="w-6 h-6" />
-                </button>
-              </div>
-            </div>
-            <div className="p-6 space-y-6">
-              <p className="text-gray-300">
-                Configure the enrollment settings before opening registration.
-              </p>
-
-              {/* Start Date/Time */}
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Start Date & Time <span className="text-red-400">*</span>
-                </label>
-                <input
-                  type="datetime-local"
-                  className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                  value={intakeStartDate}
-                  onChange={(e) => setIntakeStartDate(e.target.value)}
-                />
-                <p className="text-xs text-gray-400 mt-1">
-                  When should enrollment open?
-                </p>
-              </div>
-
-              {/* End Date/Time */}
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
-                  End Date & Time (Optional)
-                </label>
-                <input
-                  type="datetime-local"
-                  className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                  value={intakeEndDate}
-                  onChange={(e) => setIntakeEndDate(e.target.value)}
-                />
-                <p className="text-xs text-gray-400 mt-1">
-                  Leave empty for no deadline
-                </p>
-              </div>
-
-              {/* Create New Batch */}
-              <div className="flex items-center gap-3 p-4 bg-[#252b47] rounded-xl border border-gray-600">
-                <input
-                  type="checkbox"
-                  id="createNewBatch"
-                  checked={createNewBatch}
-                  onChange={(e) => setCreateNewBatch(e.target.checked)}
-                  className="w-5 h-5 text-indigo-600 bg-gray-700 border-gray-600 rounded focus:ring-indigo-500"
-                />
-                <label
-                  htmlFor="createNewBatch"
-                  className="text-gray-300 cursor-pointer"
-                >
-                  <div className="font-medium">Create New Batch</div>
-                  <div className="text-xs text-gray-400">
-                    Check this if you want to start a new batch for enrollment
-                  </div>
-                </label>
-              </div>
-
-              {/* Available Batches Selection */}
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Available Batches (Optional)
-                </label>
-                <div className="bg-[#252b47] border border-gray-600 p-4 rounded-xl space-y-2 max-h-48 overflow-y-auto">
-                  {availableBatches.length === 0 ? (
-                    <p className="text-gray-400 text-sm">
-                      No batches available
-                    </p>
-                  ) : (
-                    availableBatches.map((batch: any) => (
-                      <div key={batch.code} className="flex items-center gap-3">
-                        <input
-                          type="checkbox"
-                          id={`batch-${batch.code}`}
-                          checked={selectedBatches.includes(batch.code)}
-                          onChange={(e) => {
-                            if (e.target.checked) {
-                              setSelectedBatches([
-                                ...selectedBatches,
-                                batch.code,
-                              ]);
-                            } else {
-                              setSelectedBatches(
-                                selectedBatches.filter(
-                                  (b: string) => b !== batch.code
-                                )
+                          {(() => {
+                            const raw = String(previewSub.attachment || "");
+                            const pathOnly = raw.split("?")[0];
+                            const isImage = /\.(png|jpe?g|gif|webp|svg)$/i.test(
+                              pathOnly
+                            );
+                            const isPdf = /\.(pdf)$/i.test(pathOnly);
+                            const url = raw.startsWith("http")
+                              ? raw
+                              : `${process.env.NEXT_PUBLIC_BACKEND_URL ||
+                              "http://localhost:8000"
+                              }${raw}`;
+                            if (isImage) {
+                              return (
+                                <img
+                                  src={url}
+                                  alt="Submission attachment preview"
+                                  className="max-h-80 rounded border border-gray-800"
+                                />
                               );
                             }
+                            if (isPdf) {
+                              return (
+                                <div className="border border-gray-800 rounded overflow-hidden">
+                                  <iframe
+                                    src={`${url}#toolbar=1`}
+                                    className="w-full h-96 bg-white"
+                                  ></iframe>
+                                </div>
+                              );
+                            }
+                            return (
+                              <a
+                                href={url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 text-blue-400 hover:text-blue-300 text-sm bg-blue-500/10 px-3 py-1.5 rounded"
+                              >
+                                Open Attachment
+                              </a>
+                            );
+                          })()}
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-end gap-2 pt-2">
+                        <button
+                          className="bg-green-600 hover:bg-green-700 px-4 py-2 rounded"
+                          onClick={async () => {
+                            await reviewSubmission(previewSub.id, "approve");
+                            setPreviewSub(null);
                           }}
-                          className="w-4 h-4 text-indigo-600 bg-gray-700 border-gray-600 rounded focus:ring-indigo-500"
-                        />
-                        <label
-                          htmlFor={`batch-${batch.code}`}
-                          className="text-gray-300 cursor-pointer flex-1"
                         >
-                          {batch.label}
-                        </label>
+                          Approve
+                        </button>
+                        <button
+                          className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded"
+                          onClick={async () => {
+                            await reviewSubmission(previewSub.id, "reject");
+                            setPreviewSub(null);
+                          }}
+                        >
+                          Reject
+                        </button>
                       </div>
-                    ))
-  )}
+                    </div>
+                  </div>
+                )}
 
-  
-                </div>
-                <p className="text-xs text-gray-400 mt-1">
-                  Leave empty to allow all batches
-                </p>
+                {showTaskModal && (
+                  <div
+                    className={`${dashboardStyles.dialog} fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4`}
+                    onClick={() => setShowTaskModal(false)}
+                  >
+                    <div
+                      className="max-w-lg w-full bg-gray-900 border border-gray-800 rounded-xl p-6"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="flex items-center justify-between mb-4">
+                        <h3 className="text-xl font-semibold">Create Task</h3>
+                        <p className={dashboardStyles.dialogSubtitle}>Assign work and set a deadline for your team.</p>
+                        <button
+                          className="text-gray-400 hover:text-white"
+                          onClick={() => setShowTaskModal(false)}
+                        >
+                          ×
+                        </button>
+                      </div>
+                      <form onSubmit={createTask} className="space-y-4">
+                        <ModalFormFields>
+                          {taskMsg && (
+                            <div
+                              className={`p-3 rounded ${taskMsg.includes("Failed")
+                                  ? "bg-red-900/50 text-red-300"
+                                  : "bg-green-900/50 text-green-300"
+                                }`}
+                            >
+                              {taskMsg}
+                            </div>
+                          )}
+                          <div>
+                            <label className="block text-sm mb-1">Task Title</label>
+                            <input
+                              className="w-full p-3 bg-gray-900 border border-gray-700 rounded"
+                              placeholder="Enter task title"
+                              value={tTitle}
+                              onChange={(e) => setTTitle(e.target.value)}
+                              required
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-sm mb-1">
+                              Description
+                            </label>
+                            <textarea
+                              className="w-full p-3 bg-gray-900 border border-gray-700 rounded"
+                              placeholder="Describe the task..."
+                              value={tDesc}
+                              onChange={(e) => setTDesc(e.target.value)}
+                              rows={4}
+                            />
+                          </div>
+                          <div>
+                            <label
+                              id="admin-task-assignee-label"
+                              className="block text-sm mb-1"
+                            >
+                              Assign to User
+                            </label>
+                            <DashboardSelect
+                              labelId="admin-task-assignee-label"
+                              value={tAssignee}
+                              onChange={setTAssignee}
+                              options={assignees.map((u: any) => ({
+                                value: String(u.id),
+                                label: u.full_name || u.username,
+                                description:
+                                  u.full_name && u.username
+                                    ? `@${u.username}`
+                                    : undefined,
+                                badge: u.role,
+                              }))}
+                              placeholder="Select User"
+                              emptyText="No users available"
+                              searchPlaceholder="Search users..."
+                              required
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-sm mb-1">Due Date</label>
+                            <input
+                              type="date"
+                              className="w-full p-3 bg-gray-900 border border-gray-700 rounded"
+                              value={tDue}
+                              onChange={(e) => setTDue(e.target.value)}
+                            />
+                          </div>
+                        </ModalFormFields>
+                        <ModalFormActions>
+                          <div className="flex items-center justify-end gap-2 pt-2">
+                            <button
+                              type="button"
+                              className="px-4 py-2 rounded bg-gray-800 border border-gray-700"
+                              onClick={() => setShowTaskModal(false)}
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="submit"
+                              disabled={isCreatingTask}
+                              className="px-4 py-2 rounded bg-gradient-to-r from-yellow-500 to-orange-600 text-black font-semibold"
+                            >
+                              {isCreatingTask ? "Assigning..." : "Assign Task"}
+                            </button>
+                          </div>
+                        </ModalFormActions>
+                      </form>
+                    </div>
+                  </div>
+                )}
               </div>
+            )}
 
-              {/* Action Buttons */}
-              <div className="flex gap-3 pt-2">
+            {activeSection === "analytics" && (
+              <div className="w-full">
+                <ComprehensiveAnalyticsDashboard
+                  websiteId={
+                    process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID || "your-website-id"
+                  }
+                />
+              </div>
+            )}
+
+            {activeSection === "leaderboard" && (
+              <div className="max-w-4xl mx-auto">
+                <h1 className="text-3xl font-bold mb-6 flex items-center gap-3">
+                  <TrophyIcon className="w-8 h-8 text-yellow-400" />
+                  Leaderboard
+                </h1>
+
+                {/* Tab Navigation */}
+                <div className="flex gap-4 mb-6">
+                  <button
+                    onClick={() => setLeaderboardTab("ambassadors")}
+                    className={`flex-1 py-3 px-6 rounded-lg font-semibold transition ${leaderboardTab === "ambassadors"
+                        ? "bg-green-600 text-white"
+                        : "bg-gray-800 text-gray-400 hover:bg-gray-700"
+                      }`}
+                  >
+                    Ambassadors (Current Batch)
+                  </button>
+                  <button
+                    onClick={() => setLeaderboardTab("alumni")}
+                    className={`flex-1 py-3 px-6 rounded-lg font-semibold transition ${leaderboardTab === "alumni"
+                        ? "bg-purple-600 text-white"
+                        : "bg-gray-800 text-gray-400 hover:bg-gray-700"
+                      }`}
+                  >
+                    Alumni (Top 5)
+                  </button>
+                </div>
+
+                {/* Ambassadors Tab */}
+                {leaderboardTab === "ambassadors" && (
+                  <div className="bg-gray-900/50 backdrop-blur p-6 rounded-xl border border-gray-800">
+                    <div className="space-y-3">
+                      {ambassadorsLeaderboard.length === 0 ? (
+                        <p className="text-gray-400 text-center py-8">
+                          No ambassadors in current batch
+                        </p>
+                      ) : (
+                        ambassadorsLeaderboard.map((user, _index) => (
+                          <div
+                            key={user.id}
+                            className="flex items-center gap-4 p-4 bg-gray-950 rounded-lg border border-gray-800"
+                          >
+                            <div
+                              className={`w-10 h-10 rounded-full flex items-center justify-center font-bold ${_index === 0
+                                  ? "bg-yellow-500 text-gray-900"
+                                  : _index === 1
+                                    ? "bg-gray-400 text-gray-900"
+                                    : _index === 2
+                                      ? "bg-orange-600 text-white"
+                                      : "bg-gray-700 text-gray-300"
+                                }`}
+                            >
+                              {_index + 1}
+                            </div>
+                            {user.photo && (
+                              <img
+                                src={
+                                  user.photo.startsWith("http")
+                                    ? user.photo
+                                    : `${base}${user.photo}`
+                                }
+                                alt={user.full_name || user.username}
+                                className="w-12 h-12 rounded-full object-cover border-2 border-gray-700"
+                              />
+                            )}
+                            <div className="flex-1">
+                              <h3 className="font-semibold">
+                                {user.full_name || user.username}
+                              </h3>
+                              <p className="text-sm text-gray-400">
+                                {user.blogs || 0} blogs,{" "}
+                                {user.tasks_completed || 0} tasks
+                              </p>
+                            </div>
+                            <div className="text-right">
+                              <p className="text-2xl font-bold text-yellow-400">
+                                {user.points || 0}
+                              </p>
+                              <p className="text-xs text-gray-400">points</p>
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Alumni Tab */}
+                {leaderboardTab === "alumni" && (
+                  <div className="bg-gray-900/50 backdrop-blur p-6 rounded-xl border border-gray-800">
+                    <div className="space-y-3">
+                      {alumniLeaderboard.length === 0 ? (
+                        <p className="text-gray-400 text-center py-8">
+                          No alumni data available
+                        </p>
+                      ) : (
+                        alumniLeaderboard.map((user, index) => (
+                          <div
+                            key={user.id}
+                            className="flex items-center gap-4 p-4 bg-gray-950 rounded-lg border border-gray-800"
+                          >
+                            <div
+                              className={`w-10 h-10 rounded-full flex items-center justify-center font-bold ${index === 0
+                                  ? "bg-yellow-500 text-gray-900"
+                                  : index === 1
+                                    ? "bg-gray-400 text-gray-900"
+                                    : index === 2
+                                      ? "bg-orange-600 text-white"
+                                      : "bg-gray-700 text-gray-300"
+                                }`}
+                            >
+                              {index + 1}
+                            </div>
+                            {user.photo && (
+                              <img
+                                src={
+                                  user.photo.startsWith("http")
+                                    ? user.photo
+                                    : `${base}${user.photo}`
+                                }
+                                alt={user.full_name || user.username}
+                                className="w-12 h-12 rounded-full object-cover border-2 border-gray-700"
+                              />
+                            )}
+                            <div className="flex-1">
+                              <h3 className="font-semibold">
+                                {user.full_name || user.username}
+                              </h3>
+                              <p className="text-sm text-gray-400">
+                                Batch {user.batch_year_bs} • {user.blogs || 0}{" "}
+                                blogs
+                              </p>
+                            </div>
+                            <div className="text-right">
+                              <p className="text-2xl font-bold text-yellow-400">
+                                {user.points || 0}
+                              </p>
+                              <p className="text-xs text-gray-400">points</p>
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Intake Opening Dialog */}
+        {showIntakeDialog && (
+          <div className={`${dashboardStyles.dialog} fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4`}>
+            <div className="bg-[#1a1f3a] rounded-2xl shadow-2xl max-w-2xl w-full border border-indigo-700 max-h-[90vh] overflow-y-auto">
+              <div className="p-6 border-b border-gray-700">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-2xl font-bold text-indigo-400 flex items-center gap-2">
+                    <UserPlusIcon className="w-7 h-7" />
+                    Open Enrollment
+                  </h2>
+                  <button
+                    onClick={() => {
+                      setShowIntakeDialog(false);
+                      setIntakeStartDate("");
+                      setIntakeEndDate("");
+                      setCreateNewBatch(false);
+                      setSelectedBatches([]);
+                    }}
+                    className="text-gray-400 hover:text-white transition"
+                  >
+                    <XMarkIcon className="w-6 h-6" />
+                  </button>
+                </div>
+              </div>
+              <ModalFormFields>
+                <p className="text-gray-300">
+                  Configure the enrollment settings before opening registration.
+                </p>
+
+                {/* Start Date/Time */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Start Date & Time <span className="text-red-400">*</span>
+                  </label>
+                  <input
+                    type="datetime-local"
+                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
+                    value={intakeStartDate}
+                    onChange={(e) => setIntakeStartDate(e.target.value)}
+                  />
+                  <p className="text-xs text-gray-400 mt-1">
+                    When should enrollment open?
+                  </p>
+                </div>
+
+                {/* End Date/Time */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    End Date & Time (Optional)
+                  </label>
+                  <input
+                    type="datetime-local"
+                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
+                    value={intakeEndDate}
+                    onChange={(e) => setIntakeEndDate(e.target.value)}
+                  />
+                  <p className="text-xs text-gray-400 mt-1">
+                    Leave empty for no deadline
+                  </p>
+                </div>
+
+                {/* Create New Batch */}
+                <div className="flex items-center gap-3 p-4 bg-[#252b47] rounded-xl border border-gray-600">
+                  <input
+                    type="checkbox"
+                    id="createNewBatch"
+                    checked={createNewBatch}
+                    onChange={(e) => setCreateNewBatch(e.target.checked)}
+                    className="w-5 h-5 text-indigo-600 bg-gray-700 border-gray-600 rounded focus:ring-indigo-500"
+                  />
+                  <label
+                    htmlFor="createNewBatch"
+                    className="text-gray-300 cursor-pointer"
+                  >
+                    <div className="font-medium">Create New Batch</div>
+                    <div className="text-xs text-gray-400">
+                      Check this if you want to start a new batch for enrollment
+                    </div>
+                  </label>
+                </div>
+
+                {/* Available Batches Selection */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Available Batches (Optional)
+                  </label>
+                  <div className="bg-[#252b47] border border-gray-600 p-4 rounded-xl space-y-2 max-h-48 overflow-y-auto">
+                    {availableBatches.length === 0 ? (
+                      <p className="text-gray-400 text-sm">
+                        No batches available
+                      </p>
+                    ) : (
+                      availableBatches.map((batch: any) => (
+                        <div key={batch.code} className="flex items-center gap-3">
+                          <input
+                            type="checkbox"
+                            id={`batch-${batch.code}`}
+                            checked={selectedBatches.includes(batch.code)}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setSelectedBatches([
+                                  ...selectedBatches,
+                                  batch.code,
+                                ]);
+                              } else {
+                                setSelectedBatches(
+                                  selectedBatches.filter(
+                                    (b: string) => b !== batch.code
+                                  )
+                                );
+                              }
+                            }}
+                            className="w-4 h-4 text-indigo-600 bg-gray-700 border-gray-600 rounded focus:ring-indigo-500"
+                          />
+                          <label
+                            htmlFor={`batch-${batch.code}`}
+                            className="text-gray-300 cursor-pointer flex-1"
+                          >
+                            {batch.label}
+                          </label>
+                        </div>
+                      ))
+                    )}
+
+
+                  </div>
+                  <p className="text-xs text-gray-400 mt-1">
+                    Leave empty to allow all batches
+                  </p>
+                </div>
+
+                {/* Action Buttons */}
+              </ModalFormFields>
+              <div className={`${dashboardStyles.dialogActions} flex gap-3 pt-2`}>
                 <button
                   onClick={handleOpenIntake}
                   disabled={isTogglingIntake || !intakeStartDate}
-                  className="flex-1 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all flex items-center justify-center gap-2"
+                  className={`${dashboardStyles.dialogPrimary} flex-1 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all flex items-center justify-center gap-2`}
                 >
                   <CheckIcon className="w-5 h-5" />
                   {isTogglingIntake ? "Opening..." : "Open Enrollment"}
@@ -2125,218 +2170,218 @@ export default function AdminDashboard() {
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-  {/* Ambassador Intake Opening Dialog */}
-  {showAmbIntakeDialog && (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-      <div className="bg-slate-900 border border-white/10 rounded-xl p-6 w-full max-w-lg">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-xl font-semibold">Open Ambassador Enrollment</h3>
-          <button
-            className="text-gray-400 hover:text-white"
-            onClick={() => {
-              setShowAmbIntakeDialog(false);
-              setAmbIntakeStartDate("");
-              setAmbIntakeEndDate("");
-            }}
-          >
-            <XMarkIcon className="w-6 h-6" />
-          </button>
-        </div>
-
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm text-gray-300 mb-1">
-              Start Date & Time
-            </label>
-            <input
-              type="datetime-local"
-              className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2"
-              value={ambIntakeStartDate}
-              onChange={(e) => setAmbIntakeStartDate(e.target.value)}
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm text-gray-300 mb-1">
-              Optional End Date & Time
-            </label>
-            <input
-              type="datetime-local"
-              className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2"
-              value={ambIntakeEndDate}
-              onChange={(e) => setAmbIntakeEndDate(e.target.value)}
-            />
-          </div>
-
-          <div className="flex items-center justify-end gap-3 pt-2">
-            <button
-              className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20"
-              onClick={() => {
-                setShowAmbIntakeDialog(false);
-                setAmbIntakeStartDate("");
-                setAmbIntakeEndDate("");
-              }}
-              disabled={isTogglingAmbIntake}
-            >
-              Cancel
-            </button>
-            <button
-              className="px-4 py-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-700 text-white"
-              onClick={handleOpenAmbIntake}
-              disabled={isTogglingAmbIntake || !ambIntakeStartDate}
-            >
-              {isTogglingAmbIntake ? "Opening..." : "Open Ambassador Enrollment"}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  )}
-
-      {/* Research Modals */}
-      <CreateResearchModal
-        isOpen={showCreateResearchModal}
-        onClose={() => setShowCreateResearchModal(false)}
-        onSubmit={handleCreateResearch}
-      />
-      <EditResearchModal
-        isOpen={showEditResearchModal}
-        onClose={() => {
-          setShowEditResearchModal(false);
-          setEditingResearch(null);
-        }}
-        research={editingResearch}
-        onSubmit={handleEditResearch}
-      />
-
-      {/* Delete Research Confirmation Modal */}
-      {showDeleteResearchModal && deletingResearch && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-[#1a1f3a] rounded-2xl border border-gray-700 w-full max-w-md">
-            <div className="bg-[#252b47] px-6 py-4 flex items-center justify-between">
-              <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                <TrashIcon className="w-6 h-6 text-red-400" /> Delete Research
-              </h3>
-              <button
-                onClick={() => {
-                  setShowDeleteResearchModal(false);
-                  setDeletingResearch(null);
-                }}
-                className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
-              >
-                <XMarkIcon className="w-6 h-6 text-gray-400" />
-              </button>
-            </div>
-            <div className="p-6">
-              <p className="text-gray-300 mb-4">
-                Are you sure you want to delete the research paper "
-                <span className="font-semibold text-white">
-                  {deletingResearch.title}
-                </span>
-                "?
-              </p>
-              <p className="text-sm text-gray-400 mb-6">
-                This action cannot be undone.
-              </p>
-              <div className="flex gap-3">
+        {/* Ambassador Intake Opening Dialog */}
+        {showAmbIntakeDialog && (
+          <div className={`${dashboardStyles.dialog} fixed inset-0 bg-black/60 flex items-center justify-center z-50`}>
+            <div className="bg-slate-900 border border-white/10 rounded-xl p-6 w-full max-w-lg">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-xl font-semibold">Open Ambassador Enrollment</h3>
                 <button
-                  onClick={confirmDeleteResearch}
-                  className="flex-1 bg-red-600 hover:bg-red-700 px-6 py-3 rounded-xl font-semibold transition-all"
+                  className="text-gray-400 hover:text-white"
+                  onClick={() => {
+                    setShowAmbIntakeDialog(false);
+                    setAmbIntakeStartDate("");
+                    setAmbIntakeEndDate("");
+                  }}
                 >
-                  Delete
+                  <XMarkIcon className="w-6 h-6" />
                 </button>
+              </div>
+
+              <ModalFormFields>
+                <div>
+                  <label className="block text-sm text-gray-300 mb-1">
+                    Start Date & Time
+                  </label>
+                  <input
+                    type="datetime-local"
+                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2"
+                    value={ambIntakeStartDate}
+                    onChange={(e) => setAmbIntakeStartDate(e.target.value)}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm text-gray-300 mb-1">
+                    Optional End Date & Time
+                  </label>
+                  <input
+                    type="datetime-local"
+                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2"
+                    value={ambIntakeEndDate}
+                    onChange={(e) => setAmbIntakeEndDate(e.target.value)}
+                  />
+                </div>
+
+              </ModalFormFields>
+              <div className={`${dashboardStyles.dialogActions} flex items-center justify-end gap-3 pt-2`}>
+                <button
+                  className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20"
+                  onClick={() => {
+                    setShowAmbIntakeDialog(false);
+                    setAmbIntakeStartDate("");
+                    setAmbIntakeEndDate("");
+                  }}
+                  disabled={isTogglingAmbIntake}
+                >
+                  Cancel
+                </button>
+                <button
+                  className={`${dashboardStyles.dialogPrimary} px-4 py-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-700 text-white`}
+                  onClick={handleOpenAmbIntake}
+                  disabled={isTogglingAmbIntake || !ambIntakeStartDate}
+                >
+                  {isTogglingAmbIntake ? "Opening..." : "Open Ambassador Enrollment"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Research Modals */}
+        <CreateResearchModal
+          isOpen={showCreateResearchModal}
+          onClose={() => setShowCreateResearchModal(false)}
+          onSubmit={handleCreateResearch}
+        />
+        <EditResearchModal
+          isOpen={showEditResearchModal}
+          onClose={() => {
+            setShowEditResearchModal(false);
+            setEditingResearch(null);
+          }}
+          research={editingResearch}
+          onSubmit={handleEditResearch}
+        />
+
+        {/* Delete Research Confirmation Modal */}
+        {showDeleteResearchModal && deletingResearch && (
+          <div className={`${dashboardStyles.dialog} fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4`}>
+            <div className="bg-[#1a1f3a] rounded-2xl border border-gray-700 w-full max-w-md">
+              <div className="bg-[#252b47] px-6 py-4 flex items-center justify-between">
+                <h3 className="text-xl font-bold text-white flex items-center gap-2">
+                  <TrashIcon className="w-6 h-6 text-red-400" /> Delete Research
+                </h3>
                 <button
                   onClick={() => {
                     setShowDeleteResearchModal(false);
                     setDeletingResearch(null);
                   }}
-                  className="flex-1 border border-gray-600 rounded-xl hover:bg-gray-700 transition-colors"
+                  className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
                 >
-                  Cancel
+                  <XMarkIcon className="w-6 h-6 text-gray-400" />
                 </button>
+              </div>
+              <div className="p-6">
+                <p className="text-gray-300 mb-4">
+                  Are you sure you want to delete the research paper "
+                  <span className="font-semibold text-white">
+                    {deletingResearch.title}
+                  </span>
+                  "?
+                </p>
+                <p className="text-sm text-gray-400 mb-6">
+                  This action cannot be undone.
+                </p>
+                <div className={`${dashboardStyles.dialogActions} flex gap-3`}>
+                  <button
+                    onClick={confirmDeleteResearch}
+                    className={`${dashboardStyles.dangerButton} flex-1 bg-red-600 hover:bg-red-700 px-6 py-3 rounded-xl font-semibold transition-all`}
+                  >
+                    Delete
+                  </button>
+                  <button
+                    onClick={() => {
+                      setShowDeleteResearchModal(false);
+                      setDeletingResearch(null);
+                    }}
+                    className="flex-1 border border-gray-600 rounded-xl hover:bg-gray-700 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      <ProfileEditModal
-        isOpen={showProfileModal}
-        onClose={() => setShowProfileModal(false)}
-        currentImage={sidebarUser?.avatarUrl}
-        userName={sidebarUser?.name || ""}
-        userEmail={(() => {
-          const userStr = localStorage.getItem("user");
-          return userStr ? JSON.parse(userStr).email : "";
-        })()}
-        userRole={role || ""}
-        userPhoneNumber={(() => {
-          const userStr = localStorage.getItem("user");
-          return userStr ? JSON.parse(userStr).phone_number || "" : "";
-        })()}
-        userLinkedIn={(() => {
-          const userStr = localStorage.getItem("user");
-          return userStr ? JSON.parse(userStr).linkedin_url || "" : "";
-        })()}
-        userGitHub={(() => {
-          const userStr = localStorage.getItem("user");
-          return userStr ? JSON.parse(userStr).github_url || "" : "";
-        })()}
-        userAlumniWorkplace={(() => {
-          const userStr = localStorage.getItem("user");
-          return userStr ? JSON.parse(userStr).alumni_workplace || "" : "";
-        })()}
-        onSave={async (data) => {
-          const formData = new FormData();
-          if (data.email) formData.append("email", data.email);
-          if (data.phone_number)
-            formData.append("phone_number", data.phone_number);
-          if (data.linkedin_url)
-            formData.append("linkedin_url", data.linkedin_url);
-          if (data.github_url) formData.append("github_url", data.github_url);
-          if (data.alumni_workplace)
-            formData.append("alumni_workplace", data.alumni_workplace);
-          if (data.photo) formData.append("photo", data.photo);
+        <ProfileEditModal
+          isOpen={showProfileModal}
+          onClose={() => setShowProfileModal(false)}
+          currentImage={sidebarUser?.avatarUrl}
+          userName={sidebarUser?.name || ""}
+          userEmail={(() => {
+            const userStr = localStorage.getItem("user");
+            return userStr ? JSON.parse(userStr).email : "";
+          })()}
+          userRole={role || ""}
+          userPhoneNumber={(() => {
+            const userStr = localStorage.getItem("user");
+            return userStr ? JSON.parse(userStr).phone_number || "" : "";
+          })()}
+          userLinkedIn={(() => {
+            const userStr = localStorage.getItem("user");
+            return userStr ? JSON.parse(userStr).linkedin_url || "" : "";
+          })()}
+          userGitHub={(() => {
+            const userStr = localStorage.getItem("user");
+            return userStr ? JSON.parse(userStr).github_url || "" : "";
+          })()}
+          userAlumniWorkplace={(() => {
+            const userStr = localStorage.getItem("user");
+            return userStr ? JSON.parse(userStr).alumni_workplace || "" : "";
+          })()}
+          onSave={async (data) => {
+            const formData = new FormData();
+            if (data.email) formData.append("email", data.email);
+            if (data.phone_number)
+              formData.append("phone_number", data.phone_number);
+            if (data.linkedin_url)
+              formData.append("linkedin_url", data.linkedin_url);
+            if (data.github_url) formData.append("github_url", data.github_url);
+            if (data.alumni_workplace)
+              formData.append("alumni_workplace", data.alumni_workplace);
+            if (data.photo) formData.append("photo", data.photo);
 
-          const response = await fetch("/api/app/auth/profile", {
-            method: "PATCH",
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("access")}`,
-            },
-            body: formData,
-          });
+            const response = await fetch("/api/app/auth/profile", {
+              method: "PATCH",
+              headers: {
+                Authorization: `Bearer ${localStorage.getItem("access")}`,
+              },
+              body: formData,
+            });
 
-          if (!response.ok) {
-            throw new Error("Failed to update profile");
-          }
+            if (!response.ok) {
+              throw new Error("Failed to update profile");
+            }
 
-          const updatedUser = await response.json();
-          localStorage.setItem("user", JSON.stringify(updatedUser));
+            const updatedUser = await response.json();
+            localStorage.setItem("user", JSON.stringify(updatedUser));
 
-          // Update sidebar user
-          const raw =
-            updatedUser.user_photo || updatedUser.committee_member_photo || "";
-          const avatar = raw
-            ? raw.startsWith("http")
-              ? raw
-              : `${process.env.NEXT_PUBLIC_BACKEND_URL || ""}${raw}`
-            : undefined;
-          setSidebarUser({
-            name: updatedUser.full_name || updatedUser.username,
-            role: updatedUser.role,
-            avatarUrl: avatar,
-            position: updatedUser.committee_position,
-          });
+            // Update sidebar user
+            const raw =
+              updatedUser.user_photo || updatedUser.committee_member_photo || "";
+            const avatar = raw
+              ? raw.startsWith("http")
+                ? raw
+                : `${process.env.NEXT_PUBLIC_BACKEND_URL || ""}${raw}`
+              : undefined;
+            setSidebarUser({
+              name: updatedUser.full_name || updatedUser.username,
+              role: updatedUser.role,
+              avatarUrl: avatar,
+              position: updatedUser.committee_position,
+            });
 
-          toast.success("Profile updated successfully!");
-        }}
-      />
+            toast.success("Profile updated successfully!");
+          }}
+        />
 
-      <Footer />
-    </>
+        <Footer />
+      </div>
+    </DashboardModalThemeProvider>
   );
 }
 
@@ -2622,7 +2667,7 @@ function UsersCrud({
   };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
+    <div className={`${dashboardStyles.contentSection} max-w-7xl mx-auto space-y-6`}>
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold">
           {mode === "committee" ? "Committee Users" : "Ambassadors / Alumni"}
@@ -2679,16 +2724,16 @@ function UsersCrud({
             return (
               <div
                 key={u.id}
-                className="bg-gray-900/50 rounded-xl border border-gray-800 hover:border-purple-500/30 transition-all p-6"
+                className={`${dashboardStyles.userCard} bg-gray-900/50 rounded-xl border border-gray-800 hover:border-purple-500/30 transition-all p-6`}
               >
-                <div className="flex items-start justify-between gap-4">
+                <div className={`${dashboardStyles.userLayout} flex items-start justify-between gap-4`}>
                   {/* User Photo & Basic Info */}
-                  <div className="flex items-start gap-4 flex-1">
+                  <div className={`${dashboardStyles.userMain} flex items-start gap-4 flex-1`}>
                     {photoUrl ? (
                       <img
                         src={photoUrl}
                         alt={u.full_name || u.username}
-                        className="w-16 h-16 rounded-full object-cover border-2 border-purple-500/50"
+                        className={`${dashboardStyles.userAvatar} w-16 h-16 rounded-full object-cover border-2 border-purple-500/50`}
                         onError={(e) => {
                           // Fallback to initials if image fails to load
                           const target = e.target as HTMLImageElement;
@@ -2702,7 +2747,7 @@ function UsersCrud({
                       />
                     ) : null}
                     <div
-                      className="w-16 h-16 rounded-full bg-purple-600/20 border-2 border-purple-500/50 flex items-center justify-center text-purple-400 font-bold text-xl"
+                      className={`${dashboardStyles.userAvatar} w-16 h-16 rounded-full bg-purple-600/20 border-2 border-purple-500/50 flex items-center justify-center text-purple-400 font-bold text-xl`}
                       style={{
                         display: photoUrl ? "none" : "flex",
                       }}
@@ -2712,9 +2757,9 @@ function UsersCrud({
                         .toUpperCase()}
                     </div>
 
-                    <div className="flex-1 min-w-0">
+                    <div className={`${dashboardStyles.userInfo} flex-1 min-w-0`}>
                       {/* Name & Role */}
-                      <div className="flex items-center gap-3 mb-2">
+                      <div className={`${dashboardStyles.userHeading} flex items-center gap-3 mb-2`}>
                         <h3 className="text-xl font-bold text-white">
                           {u.full_name || u.username}
                         </h3>
@@ -2724,7 +2769,7 @@ function UsersCrud({
                       </div>
 
                       {/* Details Grid */}
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2 text-sm">
+                      <div className={`${dashboardStyles.userDetails} grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2 text-sm`}>
                         {/* Email */}
                         {u.email && (
                           <div className="flex items-center gap-2">
@@ -2782,76 +2827,76 @@ function UsersCrud({
                         {/* Committee Position (if not already shown as badge) */}
                         {(u.committee_position ||
                           (u.committee && u.committee.position)) && (
-                          <div className="flex items-center gap-2">
-                            <svg
-                              className="w-4 h-4 text-gray-500"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                              />
-                            </svg>
-                            <span className="text-gray-300 font-medium">
-                              {u.committee_position || u.committee.position}
-                            </span>
-                          </div>
-                        )}
+                            <div className="flex items-center gap-2">
+                              <svg
+                                className="w-4 h-4 text-gray-500"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                                />
+                              </svg>
+                              <span className="text-gray-300 font-medium">
+                                {u.committee_position || u.committee.position}
+                              </span>
+                            </div>
+                          )}
 
                         {/* Committee Start */}
                         {(u.committee_started_from ||
                           (u.committee && u.committee.started_from)) && (
-                          <div className="flex items-center gap-2">
-                            <svg
-                              className="w-4 h-4 text-gray-500"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                              />
-                            </svg>
-                            <span className="text-gray-300">
-                              Started:{" "}
-                              {new Date(
-                                u.committee_started_from ||
+                            <div className="flex items-center gap-2">
+                              <svg
+                                className="w-4 h-4 text-gray-500"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                                />
+                              </svg>
+                              <span className="text-gray-300">
+                                Started:{" "}
+                                {new Date(
+                                  u.committee_started_from ||
                                   u.committee.started_from
-                              ).toLocaleDateString()}
-                            </span>
-                          </div>
-                        )}
+                                ).toLocaleDateString()}
+                              </span>
+                            </div>
+                          )}
 
                         {/* Committee Tenure */}
                         {(u.committee_tenure ||
                           (u.committee && u.committee.tenure)) && (
-                          <div className="flex items-center gap-2">
-                            <svg
-                              className="w-4 h-4 text-gray-500"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                              />
-                            </svg>
-                            <span className="text-gray-300">
-                              Tenure: {u.committee_tenure || u.committee.tenure}{" "}
-                              years
-                            </span>
-                          </div>
-                        )}
+                            <div className="flex items-center gap-2">
+                              <svg
+                                className="w-4 h-4 text-gray-500"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                                />
+                              </svg>
+                              <span className="text-gray-300">
+                                Tenure: {u.committee_tenure || u.committee.tenure}{" "}
+                                years
+                              </span>
+                            </div>
+                          )}
 
                         {/* LinkedIn */}
                         {(u.linkedin_url || u.linkedin) && (
@@ -2967,12 +3012,12 @@ function UsersCrud({
                   </div>
 
                   {/* Actions */}
-                  <div className="flex gap-2 flex-shrink-0">
+                  <div className={`${dashboardStyles.userActions} flex gap-2 flex-shrink-0`}>
                     {/* Make Alumni button - only show for non-alumni users in committee mode */}
                     {mode === "committee" && u.role !== "ALUMNI" && (
                       <button
                         onClick={() => confirmMakeAlumni(u)}
-                        className="p-2 hover:bg-green-600/20 rounded-lg transition-colors flex items-center gap-1"
+                        className={`${dashboardStyles.userAlumniButton} p-2 hover:bg-green-600/20 rounded-lg transition-colors flex items-center gap-1`}
                         title="Make Alumni"
                       >
                         <svg
@@ -3001,14 +3046,14 @@ function UsersCrud({
                     )}
                     <button
                       onClick={() => startEdit(u)}
-                      className="p-2 hover:bg-blue-600/20 rounded-lg transition-colors"
+                      className={`${dashboardStyles.userIconButton} p-2 hover:bg-blue-600/20 rounded-lg transition-colors`}
                       title="Edit"
                     >
                       <PencilSquareIcon className="w-5 h-5 text-blue-400" />
                     </button>
                     <button
                       onClick={() => confirmDelete(u)}
-                      className="p-2 hover:bg-red-600/20 rounded-lg transition-colors"
+                      className={`${dashboardStyles.userIconButton} p-2 hover:bg-red-600/20 rounded-lg transition-colors`}
                       title="Delete"
                     >
                       <TrashIcon className="w-5 h-5 text-red-400" />
@@ -3022,10 +3067,11 @@ function UsersCrud({
       </div>
 
       {showCreateModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className={`${dashboardStyles.dialog} fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4`}>
           <div className="bg-[#1a1f3a] rounded-2xl border border-gray-700 w-full max-w-xl max-h-[90vh] overflow-y-auto">
             <div className="px-6 py-4 flex items-center justify-between sticky top-0 bg-[#252b47]">
               <h3 className="text-xl font-bold">Create User</h3>
+              <p className={dashboardStyles.dialogSubtitle}>Add a user and configure their role and profile.</p>
               <button
                 onClick={() => setShowCreateModal(false)}
                 className="p-2 hover:bg-gray-700 rounded-lg"
@@ -3034,268 +3080,273 @@ function UsersCrud({
               </button>
             </div>
             <form onSubmit={createUser} className="p-6 space-y-4">
-              <div className="grid md:grid-cols-2 gap-4">
-                {/* For Committee Mode: Show committee position and locked role */}
-                {mode === "committee" && (
-                  <>
-                    {/* Committee Position - FIRST */}
+              <ModalFormFields>
+                <div className="grid md:grid-cols-2 gap-4">
+                  {/* For Committee Mode: Show committee position and locked role */}
+                  {mode === "committee" && (
+                    <>
+                      {/* Committee Position - FIRST */}
+                      <div className="md:col-span-2">
+                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                          Committee Position
+                        </label>
+                        <select
+                          className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
+                          value={cm.cmPosition}
+                          onChange={(e) => cm.setCmPosition(e.target.value)}
+                        >
+                          <option value="">Select Position</option>
+                          <option value="President">President</option>
+                          <option value="Vice President">Vice President</option>
+                          <option value="Secretary">Secretary</option>
+                          <option value="Joint Secretary">
+                            Joint Secretary
+                          </option>
+                          <option value="TRD Head">TRD Head</option>
+                          <option value="Technical Research & Development Unit">
+                            Technical Research & Development Unit
+                          </option>
+                          <option value="Graphics Designer">
+                            Graphics Designer
+                          </option>
+                          <option value="Video Editor">Video Editor</option>
+                          <option value="Content Writer">Content Writer</option>
+                          <option value="External Affairs">
+                            External Affairs
+                          </option>
+                          <option value="Social Media Manager">
+                            Social Media Manager
+                          </option>
+                          <option value="Consultant">Consultant</option>
+                          <option value="Editor In Chief">Editor In Chief</option>
+                        </select>
+                      </div>
+                      {/* Role - LOCKED based on committee position */}
+                      <div className="md:col-span-2">
+                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                          Role (Auto-assigned)
+                        </label>
+                        <select
+                          className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white opacity-60 cursor-not-allowed"
+                          value={cm.cmRole}
+                          disabled
+                        >
+                          <option value="MEMBER">MEMBER</option>
+                          <option value="AMBASSADOR">AMBASSADOR</option>
+                          <option value="ALUMNI">ALUMNI</option>
+                          <option value="ADMIN">ADMIN</option>
+                        </select>
+                        <p className="text-xs text-gray-400 mt-1">
+                          {cm.cmPosition === "President" ||
+                            cm.cmPosition === "Vice President" ||
+                            cm.cmPosition === "Secretary" ||
+                            cm.cmPosition === "Joint Secretary" ||
+                            cm.cmPosition === "TRD Head"
+                            ? "President, Vice President, Secretary, Joint Secretary & TRD Head are automatically assigned ADMIN role"
+                            : "Other positions are assigned MEMBER role"}
+                        </p>
+                      </div>
+                    </>
+                  )}
+
+                  {/* For Ambassadors/Alumni Mode: Show role selector (not locked) */}
+                  {mode === "ambassadors-alumni" && (
                     <div className="md:col-span-2">
                       <label className="block text-sm font-medium text-gray-300 mb-2">
-                        Committee Position
+                        Role
                       </label>
                       <select
                         className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                        value={cm.cmPosition}
-                        onChange={(e) => cm.setCmPosition(e.target.value)}
-                      >
-                        <option value="">Select Position</option>
-                        <option value="President">President</option>
-                        <option value="Vice President">Vice President</option>
-                        <option value="Secretary">Secretary</option>
-                        <option value="Joint Secretary">
-                          Joint Secretary
-                        </option>
-                        <option value="TRD Head">TRD Head</option>
-                        <option value="Technical Research & Development Unit">
-                          Technical Research & Development Unit
-                        </option>
-                        <option value="Graphics Designer">
-                          Graphics Designer
-                        </option>
-                        <option value="Video Editor">Video Editor</option>
-                        <option value="Content Writer">Content Writer</option>
-                        <option value="External Affairs">
-                          External Affairs
-                        </option>
-                        <option value="Social Media Manager">
-                          Social Media Manager
-                        </option>
-                        <option value="Consultant">Consultant</option>
-                        <option value="Editor In Chief">Editor In Chief</option>
-                      </select>
-                    </div>
-                    {/* Role - LOCKED based on committee position */}
-                    <div className="md:col-span-2">
-                      <label className="block text-sm font-medium text-gray-300 mb-2">
-                        Role (Auto-assigned)
-                      </label>
-                      <select
-                        className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white opacity-60 cursor-not-allowed"
                         value={cm.cmRole}
-                        disabled
+                        onChange={(e) => cm.setCmRole(e.target.value)}
                       >
-                        <option value="MEMBER">MEMBER</option>
                         <option value="AMBASSADOR">AMBASSADOR</option>
                         <option value="ALUMNI">ALUMNI</option>
-                        <option value="ADMIN">ADMIN</option>
                       </select>
                       <p className="text-xs text-gray-400 mt-1">
-                        {cm.cmPosition === "President" ||
-                        cm.cmPosition === "Vice President" ||
-                        cm.cmPosition === "Secretary" ||
-                        cm.cmPosition === "Joint Secretary" ||
-                        cm.cmPosition === "TRD Head"
-                          ? "President, Vice President, Secretary, Joint Secretary & TRD Head are automatically assigned ADMIN role"
-                          : "Other positions are assigned MEMBER role"}
+                        Choose between Ambassador or Alumni role
                       </p>
                     </div>
-                  </>
-                )}
-
-                {/* For Ambassadors/Alumni Mode: Show role selector (not locked) */}
-                {mode === "ambassadors-alumni" && (
-                  <div className="md:col-span-2">
+                  )}
+                  <div>
                     <label className="block text-sm font-medium text-gray-300 mb-2">
-                      Role
+                      Username
                     </label>
-                    <select
+                    <input
                       className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                      value={cm.cmRole}
-                      onChange={(e) => cm.setCmRole(e.target.value)}
-                    >
-                      <option value="AMBASSADOR">AMBASSADOR</option>
-                      <option value="ALUMNI">ALUMNI</option>
-                    </select>
-                    <p className="text-xs text-gray-400 mt-1">
-                      Choose between Ambassador or Alumni role
-                    </p>
+                      value={cm.cmUsername}
+                      onChange={(e) => cm.setCmUsername(e.target.value)}
+                      required
+                    />
                   </div>
-                )}
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Username
-                  </label>
-                  <input
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                    value={cm.cmUsername}
-                    onChange={(e) => cm.setCmUsername(e.target.value)}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                    value={cm.cmEmail}
-                    onChange={(e) => cm.setCmEmail(e.target.value)}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    First Name
-                  </label>
-                  <input
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                    value={cm.cmFirst}
-                    onChange={(e) => cm.setCmFirst(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Last Name
-                  </label>
-                  <input
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                    value={cm.cmLast}
-                    onChange={(e) => cm.setCmLast(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Phone
-                  </label>
-                  <input
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                    value={cm.cmPhone}
-                    onChange={(e) => cm.setCmPhone(e.target.value)}
-                  />
-                </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
+                      value={cm.cmEmail}
+                      onChange={(e) => cm.setCmEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      First Name
+                    </label>
+                    <input
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
+                      value={cm.cmFirst}
+                      onChange={(e) => cm.setCmFirst(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Last Name
+                    </label>
+                    <input
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
+                      value={cm.cmLast}
+                      onChange={(e) => cm.setCmLast(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Phone
+                    </label>
+                    <input
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
+                      value={cm.cmPhone}
+                      onChange={(e) => cm.setCmPhone(e.target.value)}
+                    />
+                  </div>
 
-                {/* Committee-specific fields */}
-                {mode === "committee" && (
-                  <>
-                    <div>
+                  {/* Committee-specific fields */}
+                  {mode === "committee" && (
+                    <>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                          Committee Start
+                        </label>
+                        <input
+                          type="date"
+                          className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
+                          value={cm.cmStart}
+                          onChange={(e) => cm.setCmStart(e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                          Committee Tenure
+                        </label>
+                        <input
+                          type="number"
+                          className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
+                          value={cm.cmTenure as any}
+                          onChange={(e) => cm.setCmTenure(e.target.value)}
+                        />
+                      </div>
+                    </>
+                  )}
+
+                  {/* Batch year for Ambassadors/Alumni */}
+                  {mode === "ambassadors-alumni" && (
+                    <div className="md:col-span-2">
                       <label className="block text-sm font-medium text-gray-300 mb-2">
-                        Committee Start
-                      </label>
-                      <input
-                        type="date"
-                        className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                        value={cm.cmStart}
-                        onChange={(e) => cm.setCmStart(e.target.value)}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">
-                        Committee Tenure
+                        Batch Year (Nepali BS)
                       </label>
                       <input
                         type="number"
                         className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                        value={cm.cmTenure as any}
-                        onChange={(e) => cm.setCmTenure(e.target.value)}
+                        placeholder="e.g., 2078"
+                        value={
+                          cm.cmRole === "AMBASSADOR"
+                            ? cm.cmAmbYear
+                            : cm.cmAlumYear
+                        }
+                        onChange={(e) => {
+                          if (cm.cmRole === "AMBASSADOR") {
+                            cm.setCmAmbYear(e.target.value);
+                          } else {
+                            cm.setCmAlumYear(e.target.value);
+                          }
+                        }}
                       />
+                      <p className="text-xs text-gray-400 mt-1">
+                        Enter the batch year in Nepali calendar (BS)
+                      </p>
                     </div>
-                  </>
-                )}
+                  )}
 
-                {/* Batch year for Ambassadors/Alumni */}
-                {mode === "ambassadors-alumni" && (
                   <div className="md:col-span-2">
                     <label className="block text-sm font-medium text-gray-300 mb-2">
-                      Batch Year (Nepali BS)
+                      LinkedIn URL
                     </label>
                     <input
-                      type="number"
                       className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                      placeholder="e.g., 2078"
-                      value={
-                        cm.cmRole === "AMBASSADOR"
-                          ? cm.cmAmbYear
-                          : cm.cmAlumYear
-                      }
-                      onChange={(e) => {
-                        if (cm.cmRole === "AMBASSADOR") {
-                          cm.setCmAmbYear(e.target.value);
-                        } else {
-                          cm.setCmAlumYear(e.target.value);
-                        }
-                      }}
+                      value={cm.cmLinkedIn}
+                      onChange={(e) => cm.setCmLinkedIn(e.target.value)}
                     />
-                    <p className="text-xs text-gray-400 mt-1">
-                      Enter the batch year in Nepali calendar (BS)
-                    </p>
                   </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      GitHub URL
+                    </label>
+                    <input
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
+                      value={cm.cmGithub}
+                      onChange={(e) => cm.setCmGithub(e.target.value)}
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Photo
+                    </label>
+                    <input
+                      type="file"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white file:bg-purple-600 file:text-white file:border-0 file:rounded-lg file:px-4 file:py-2"
+                      onChange={(e) =>
+                        cm.setCmPhotoFile(e.target.files?.[0] || null)
+                      }
+                    />
+                  </div>
+                </div>
+                {userMsg && (
+                  <p className="text-sm text-gray-300 mt-2">{userMsg}</p>
                 )}
-
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    LinkedIn URL
-                  </label>
-                  <input
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                    value={cm.cmLinkedIn}
-                    onChange={(e) => cm.setCmLinkedIn(e.target.value)}
-                  />
+              </ModalFormFields>
+              <ModalFormActions>
+                <div className="flex gap-3 pt-4">
+                  <button
+                    type="submit"
+                    disabled={isCreatingUser}
+                    className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all flex items-center justify-center gap-2"
+                  >
+                    <CheckIcon className="w-5 h-5" />{" "}
+                    {isCreatingUser ? "Creating..." : "Create User"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateModal(false)}
+                    disabled={isCreatingUser}
+                    className="px-6 py-3 rounded-xl border-2 border-gray-600 text-gray-300 hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold"
+                  >
+                    Cancel
+                  </button>
                 </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    GitHub URL
-                  </label>
-                  <input
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                    value={cm.cmGithub}
-                    onChange={(e) => cm.setCmGithub(e.target.value)}
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Photo
-                  </label>
-                  <input
-                    type="file"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white file:bg-purple-600 file:text-white file:border-0 file:rounded-lg file:px-4 file:py-2"
-                    onChange={(e) =>
-                      cm.setCmPhotoFile(e.target.files?.[0] || null)
-                    }
-                  />
-                </div>
-              </div>
-              <div className="flex gap-3 pt-4">
-                <button
-                  type="submit"
-                  disabled={isCreatingUser}
-                  className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all flex items-center justify-center gap-2"
-                >
-                  <CheckIcon className="w-5 h-5" />{" "}
-                  {isCreatingUser ? "Creating..." : "Create User"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowCreateModal(false)}
-                  disabled={isCreatingUser}
-                  className="px-6 py-3 rounded-xl border-2 border-gray-600 text-gray-300 hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold"
-                >
-                  Cancel
-                </button>
-              </div>
-              {userMsg && (
-                <p className="text-sm text-gray-300 mt-2">{userMsg}</p>
-              )}
+              </ModalFormActions>
             </form>
           </div>
         </div>
       )}
 
       {showEditModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className={`${dashboardStyles.dialog} fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4`}>
           <div className="bg-[#1a1f3a] rounded-2xl border border-gray-700 w-full max-w-xl max-h-[90vh] overflow-y-auto">
             <div className="px-6 py-4 flex items-center justify-between sticky top-0 bg-[#252b47]">
               <h3 className="text-xl font-bold">Edit User</h3>
+              <p className={dashboardStyles.dialogSubtitle}>Review and update the user profile and role.</p>
               <button
                 onClick={() => setShowEditModal(false)}
                 className="p-2 hover:bg-gray-700 rounded-lg"
@@ -3304,248 +3355,252 @@ function UsersCrud({
               </button>
             </div>
             <form onSubmit={doEdit} className="p-6 space-y-4">
-              <div className="grid md:grid-cols-2 gap-4">
-                {/* For Committee Mode: Show committee position and locked role */}
-                {mode === "committee" && (
-                  <>
-                    {/* Committee Position - FIRST */}
+              <ModalFormFields>
+                <div className="grid md:grid-cols-2 gap-4">
+                  {/* For Committee Mode: Show committee position and locked role */}
+                  {mode === "committee" && (
+                    <>
+                      {/* Committee Position - FIRST */}
+                      <div className="md:col-span-2">
+                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                          Committee Position
+                        </label>
+                        <select
+                          className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
+                          value={editCommitteePos}
+                          onChange={(e) => setEditCommitteePos(e.target.value)}
+                        >
+                          <option value="">Select Position</option>
+                          <option value="President">President</option>
+                          <option value="Vice President">Vice President</option>
+                          <option value="Secretary">Secretary</option>
+                          <option value="Joint Secretary">
+                            Joint Secretary
+                          </option>
+                          <option value="TRD Head">TRD Head</option>
+                          <option value="Technical Research & Development Unit">
+                            Technical Research & Development Unit
+                          </option>
+                          <option value="Graphics Designer">
+                            Graphics Designer
+                          </option>
+                          <option value="Video Editor">Video Editor</option>
+                          <option value="Content Writer">Content Writer</option>
+                          <option value="External Affairs">
+                            External Affairs
+                          </option>
+                          <option value="Social Media Manager">
+                            Social Media Manager
+                          </option>
+                          <option value="Consultant">Consultant</option>
+                          <option value="Editor In Chief">Editor In Chief</option>
+                        </select>
+                      </div>
+                      {/* Role - LOCKED based on committee position */}
+                      <div className="md:col-span-2">
+                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                          Role (Auto-assigned)
+                        </label>
+                        <select
+                          className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white opacity-60 cursor-not-allowed"
+                          value={editRole}
+                          disabled
+                        >
+                          <option value="MEMBER">MEMBER</option>
+                          <option value="AMBASSADOR">AMBASSADOR</option>
+                          <option value="ALUMNI">ALUMNI</option>
+                          <option value="ADMIN">ADMIN</option>
+                        </select>
+                        <p className="text-xs text-gray-400 mt-1">
+                          {editCommitteePos === "President" ||
+                            editCommitteePos === "Vice President" ||
+                            editCommitteePos === "Secretary" ||
+                            editCommitteePos === "Joint Secretary" ||
+                            editCommitteePos === "TRD Head"
+                            ? "President, Vice President, Secretary, Joint Secretary & TRD Head are automatically assigned ADMIN role"
+                            : "Other positions are assigned MEMBER role"}
+                        </p>
+                      </div>
+                    </>
+                  )}
+
+                  {/* For Ambassadors/Alumni Mode: Show role selector (not locked) */}
+                  {mode === "ambassadors-alumni" && (
                     <div className="md:col-span-2">
                       <label className="block text-sm font-medium text-gray-300 mb-2">
-                        Committee Position
+                        Role
                       </label>
                       <select
                         className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                        value={editCommitteePos}
-                        onChange={(e) => setEditCommitteePos(e.target.value)}
-                      >
-                        <option value="">Select Position</option>
-                        <option value="President">President</option>
-                        <option value="Vice President">Vice President</option>
-                        <option value="Secretary">Secretary</option>
-                        <option value="Joint Secretary">
-                          Joint Secretary
-                        </option>
-                        <option value="TRD Head">TRD Head</option>
-                        <option value="Technical Research & Development Unit">
-                          Technical Research & Development Unit
-                        </option>
-                        <option value="Graphics Designer">
-                          Graphics Designer
-                        </option>
-                        <option value="Video Editor">Video Editor</option>
-                        <option value="Content Writer">Content Writer</option>
-                        <option value="External Affairs">
-                          External Affairs
-                        </option>
-                        <option value="Social Media Manager">
-                          Social Media Manager
-                        </option>
-                        <option value="Consultant">Consultant</option>
-                        <option value="Editor In Chief">Editor In Chief</option>
-                      </select>
-                    </div>
-                    {/* Role - LOCKED based on committee position */}
-                    <div className="md:col-span-2">
-                      <label className="block text-sm font-medium text-gray-300 mb-2">
-                        Role (Auto-assigned)
-                      </label>
-                      <select
-                        className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white opacity-60 cursor-not-allowed"
                         value={editRole}
-                        disabled
+                        onChange={(e) => setEditRole(e.target.value)}
                       >
-                        <option value="MEMBER">MEMBER</option>
                         <option value="AMBASSADOR">AMBASSADOR</option>
                         <option value="ALUMNI">ALUMNI</option>
-                        <option value="ADMIN">ADMIN</option>
                       </select>
                       <p className="text-xs text-gray-400 mt-1">
-                        {editCommitteePos === "President" ||
-                        editCommitteePos === "Vice President" ||
-                        editCommitteePos === "Secretary" ||
-                        editCommitteePos === "Joint Secretary" ||
-                        editCommitteePos === "TRD Head"
-                          ? "President, Vice President, Secretary, Joint Secretary & TRD Head are automatically assigned ADMIN role"
-                          : "Other positions are assigned MEMBER role"}
+                        Choose between Ambassador or Alumni role
                       </p>
                     </div>
-                  </>
-                )}
-
-                {/* For Ambassadors/Alumni Mode: Show role selector (not locked) */}
-                {mode === "ambassadors-alumni" && (
+                  )}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      First Name
+                    </label>
+                    <input
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
+                      value={editFirst}
+                      onChange={(e) => setEditFirst(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Last Name
+                    </label>
+                    <input
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
+                      value={editLast}
+                      onChange={(e) => setEditLast(e.target.value)}
+                    />
+                  </div>
                   <div className="md:col-span-2">
                     <label className="block text-sm font-medium text-gray-300 mb-2">
-                      Role
+                      Email
                     </label>
-                    <select
+                    <input
+                      type="email"
                       className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                      value={editRole}
-                      onChange={(e) => setEditRole(e.target.value)}
-                    >
-                      <option value="AMBASSADOR">AMBASSADOR</option>
-                      <option value="ALUMNI">ALUMNI</option>
-                    </select>
-                    <p className="text-xs text-gray-400 mt-1">
-                      Choose between Ambassador or Alumni role
-                    </p>
+                      value={editEmail}
+                      onChange={(e) => setEditEmail(e.target.value)}
+                    />
                   </div>
-                )}
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    First Name
-                  </label>
-                  <input
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                    value={editFirst}
-                    onChange={(e) => setEditFirst(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Last Name
-                  </label>
-                  <input
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                    value={editLast}
-                    onChange={(e) => setEditLast(e.target.value)}
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                    value={editEmail}
-                    onChange={(e) => setEditEmail(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Phone
-                  </label>
-                  <input
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                    value={editPhone}
-                    onChange={(e) => setEditPhone(e.target.value)}
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Photo
-                  </label>
-                  <input
-                    type="file"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white file:bg-purple-600 file:text-white file:border-0 file:rounded-lg file:px-4 file:py-2"
-                    onChange={(e) =>
-                      setEditPhotoFile(e.target.files?.[0] || null)
-                    }
-                  />
-                </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Phone
+                    </label>
+                    <input
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
+                      value={editPhone}
+                      onChange={(e) => setEditPhone(e.target.value)}
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Photo
+                    </label>
+                    <input
+                      type="file"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white file:bg-purple-600 file:text-white file:border-0 file:rounded-lg file:px-4 file:py-2"
+                      onChange={(e) =>
+                        setEditPhotoFile(e.target.files?.[0] || null)
+                      }
+                    />
+                  </div>
 
-                {/* Committee-specific fields */}
-                {mode === "committee" && (
-                  <>
-                    <div>
+                  {/* Committee-specific fields */}
+                  {mode === "committee" && (
+                    <>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                          Committee Start
+                        </label>
+                        <input
+                          type="date"
+                          className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
+                          value={editCommitteeStart}
+                          onChange={(e) => setEditCommitteeStart(e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                          Committee Tenure
+                        </label>
+                        <input
+                          type="number"
+                          className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
+                          value={editCommitteeTenure as any}
+                          onChange={(e) => setEditCommitteeTenure(e.target.value)}
+                        />
+                      </div>
+                    </>
+                  )}
+
+                  {/* Batch year for Ambassadors/Alumni */}
+                  {mode === "ambassadors-alumni" && (
+                    <div className="md:col-span-2">
                       <label className="block text-sm font-medium text-gray-300 mb-2">
-                        Committee Start
-                      </label>
-                      <input
-                        type="date"
-                        className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                        value={editCommitteeStart}
-                        onChange={(e) => setEditCommitteeStart(e.target.value)}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">
-                        Committee Tenure
+                        Batch Year (Nepali BS)
                       </label>
                       <input
                         type="number"
                         className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                        value={editCommitteeTenure as any}
-                        onChange={(e) => setEditCommitteeTenure(e.target.value)}
+                        placeholder="e.g., 2078"
+                        value={
+                          editRole === "AMBASSADOR" ? editAmbYear : editAlumYear
+                        }
+                        onChange={(e) => {
+                          if (editRole === "AMBASSADOR") {
+                            setEditAmbYear(e.target.value);
+                          } else {
+                            setEditAlumYear(e.target.value);
+                          }
+                        }}
                       />
+                      <p className="text-xs text-gray-400 mt-1">
+                        Enter the batch year in Nepali calendar (BS)
+                      </p>
                     </div>
-                  </>
-                )}
+                  )}
 
-                {/* Batch year for Ambassadors/Alumni */}
-                {mode === "ambassadors-alumni" && (
                   <div className="md:col-span-2">
                     <label className="block text-sm font-medium text-gray-300 mb-2">
-                      Batch Year (Nepali BS)
+                      LinkedIn URL
                     </label>
                     <input
-                      type="number"
                       className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                      placeholder="e.g., 2078"
-                      value={
-                        editRole === "AMBASSADOR" ? editAmbYear : editAlumYear
-                      }
-                      onChange={(e) => {
-                        if (editRole === "AMBASSADOR") {
-                          setEditAmbYear(e.target.value);
-                        } else {
-                          setEditAlumYear(e.target.value);
-                        }
-                      }}
+                      value={editLinkedIn}
+                      onChange={(e) => setEditLinkedIn(e.target.value)}
                     />
-                    <p className="text-xs text-gray-400 mt-1">
-                      Enter the batch year in Nepali calendar (BS)
-                    </p>
                   </div>
-                )}
-
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    LinkedIn URL
-                  </label>
-                  <input
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                    value={editLinkedIn}
-                    onChange={(e) => setEditLinkedIn(e.target.value)}
-                  />
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      GitHub URL
+                    </label>
+                    <input
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
+                      value={editGithub}
+                      onChange={(e) => setEditGithub(e.target.value)}
+                    />
+                  </div>
                 </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    GitHub URL
-                  </label>
-                  <input
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl text-white"
-                    value={editGithub}
-                    onChange={(e) => setEditGithub(e.target.value)}
-                  />
+              </ModalFormFields>
+              <ModalFormActions>
+                <div className="flex gap-3 pt-4">
+                  <button
+                    type="submit"
+                    disabled={isUpdating}
+                    className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all flex items-center justify-center gap-2"
+                  >
+                    <CheckIcon className="w-5 h-5" />{" "}
+                    {isUpdating ? "Updating..." : "Save Changes"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowEditModal(false)}
+                    disabled={isUpdating}
+                    className="px-6 py-3 rounded-xl border-2 border-gray-600 text-gray-300 hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold"
+                  >
+                    Cancel
+                  </button>
                 </div>
-              </div>
-              <div className="flex gap-3 pt-4">
-                <button
-                  type="submit"
-                  disabled={isUpdating}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all flex items-center justify-center gap-2"
-                >
-                  <CheckIcon className="w-5 h-5" />{" "}
-                  {isUpdating ? "Updating..." : "Save Changes"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowEditModal(false)}
-                  disabled={isUpdating}
-                  className="px-6 py-3 rounded-xl border-2 border-gray-600 text-gray-300 hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold"
-                >
-                  Cancel
-                </button>
-              </div>
+              </ModalFormActions>
             </form>
           </div>
         </div>
       )}
 
       {showDeleteModal && userToDelete && (
-        <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4">
+        <div className={`${dashboardStyles.dialog} fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4`}>
           <div className="bg-[#1a1f3a] rounded-2xl shadow-2xl max-w-md w-full border border-red-700">
             <div className="p-6 border-b border-gray-700">
               <h2 className="text-2xl font-bold text-red-400 flex items-center gap-2">
@@ -3560,11 +3615,11 @@ function UsersCrud({
                 </span>
                 ?
               </p>
-              <div className="flex gap-3 pt-2">
+              <div className={`${dashboardStyles.dialogActions} flex gap-3 pt-2`}>
                 <button
                   onClick={doDelete}
                   disabled={isDeleting}
-                  className="flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all flex items-center justify-center gap-2"
+                  className={`${dashboardStyles.dangerButton} flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all flex items-center justify-center gap-2`}
                 >
                   <TrashIcon className="w-5 h-5" />{" "}
                   {isDeleting ? "Deleting..." : "Yes, Delete User"}
@@ -3586,7 +3641,7 @@ function UsersCrud({
       )}
 
       {showAlumniModal && userToMakeAlumni && (
-        <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4">
+        <div className={`${dashboardStyles.dialog} fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4`}>
           <div className="bg-[#1a1f3a] rounded-2xl shadow-2xl max-w-md w-full border border-green-700">
             <div className="p-6 border-b border-gray-700">
               <h2 className="text-2xl font-bold text-green-400 flex items-center gap-2">
@@ -3612,7 +3667,7 @@ function UsersCrud({
                 Make Alumni
               </h2>
             </div>
-            <div className="p-6 space-y-4">
+            <ModalFormFields>
               <p className="text-gray-300">
                 Convert{" "}
                 <span className="font-bold text-white">
@@ -3660,27 +3715,27 @@ function UsersCrud({
                   Enter the batch year in Nepali calendar (BS)
                 </p>
               </div>
-              <div className="flex gap-3 pt-2">
-                <button
-                  onClick={makeAlumni}
-                  disabled={isMakingAlumni}
-                  className="flex-1 bg-green-600 hover:bg-green-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all flex items-center justify-center gap-2"
-                >
-                  <CheckIcon className="w-5 h-5" />{" "}
-                  {isMakingAlumni ? "Converting..." : "Confirm & Make Alumni"}
-                </button>
-                <button
-                  onClick={() => {
-                    setShowAlumniModal(false);
-                    setUserToMakeAlumni(null);
-                    setAlumniBatchYear("");
-                  }}
-                  disabled={isMakingAlumni}
-                  className="px-6 py-3 rounded-xl border-2 border-gray-600 text-gray-300 hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold"
-                >
-                  Cancel
-                </button>
-              </div>
+            </ModalFormFields>
+            <div className={`${dashboardStyles.dialogActions} flex gap-3 pt-2`}>
+              <button
+                onClick={makeAlumni}
+                disabled={isMakingAlumni}
+                className={`${dashboardStyles.dialogPrimary} flex-1 bg-green-600 hover:bg-green-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all flex items-center justify-center gap-2`}
+              >
+                <CheckIcon className="w-5 h-5" />{" "}
+                {isMakingAlumni ? "Converting..." : "Confirm & Make Alumni"}
+              </button>
+              <button
+                onClick={() => {
+                  setShowAlumniModal(false);
+                  setUserToMakeAlumni(null);
+                  setAlumniBatchYear("");
+                }}
+                disabled={isMakingAlumni}
+                className="px-6 py-3 rounded-xl border-2 border-gray-600 text-gray-300 hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold"
+              >
+                Cancel
+              </button>
             </div>
           </div>
         </div>

@@ -116,15 +116,26 @@ export default function AnalyticsOverview({ blogs }: AnalyticsOverviewProps) {
 
   if (contentUrls.length === 0) {
     return (
-      <div className="bg-gray-900/50 backdrop-blur p-6 rounded-lg border border-gray-800">
-        <h3 className="text-base font-semibold mb-3 flex items-center gap-2">
-          <ChartBarIcon className="w-5 h-5 text-blue-400" />
+      <div className="flex min-h-[400px] min-w-0 flex-col bg-[#1e2b3b] p-4 rounded-lg border border-slate-700 shadow-sm">
+        <h3 className="text-base font-semibold flex items-center gap-2">
+          <ChartBarIcon className="w-4 h-4 text-slate-400" />
           Blog Analytics
         </h3>
-        <div className="text-center py-8">
-          <ChartBarIcon className="w-12 h-12 text-gray-600 mx-auto mb-3" />
-          <p className="text-gray-400 text-sm">No approved blogs yet</p>
-          <p className="text-gray-500 text-xs mt-1">
+        <div className="flex flex-1 flex-col items-center justify-center text-center py-12">
+          <div aria-hidden="true" className="mb-5 w-32">
+            <div className="flex h-24 items-end justify-center gap-2 px-2 pb-2">
+              {[32, 20, 54, 44, 76].map((height, index) => (
+                <span
+                  key={index}
+                  className="w-4 rounded-sm bg-slate-500/60"
+                  style={{ height }}
+                />
+              ))}
+            </div>
+            <div className="h-1 rounded-full bg-slate-500/60" />
+          </div>
+          <p className="text-slate-100 text-base font-semibold">No approved blogs yet</p>
+          <p className="text-slate-400 text-xs mt-2">
             Analytics will appear once your blogs are approved
           </p>
         </div>
@@ -133,12 +144,12 @@ export default function AnalyticsOverview({ blogs }: AnalyticsOverviewProps) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="flex min-w-0 flex-col gap-4">
       {/* Analytics Header with Filter */}
-      <div className="bg-gray-900/50 backdrop-blur p-4 rounded-lg border border-gray-800">
+      <div className="flex-1 bg-[#1e2b3b] p-4 rounded-lg border border-slate-700 shadow-sm">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-base font-semibold flex items-center gap-2">
-            <ChartBarIcon className="w-5 h-5 text-blue-400" />
+            <ChartBarIcon className="w-4 h-4 text-slate-400" />
             Blog Analytics
           </h3>
         </div>
@@ -213,7 +224,7 @@ export default function AnalyticsOverview({ blogs }: AnalyticsOverviewProps) {
       </div>
 
       {/* Device & Browser Breakdown */}
-      <div className="bg-gray-900/50 backdrop-blur p-4 rounded-lg border border-gray-800">
+      <div className="bg-[#1e2b3b] p-4 rounded-lg border border-slate-700 shadow-sm">
         <h4 className="text-sm font-semibold mb-3 text-gray-300">
           Visitor Breakdown
         </h4>

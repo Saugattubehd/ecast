@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import dashboardStyles from "./AdminDashboard.module.css";
+import { ModalFormFields, ModalFormActions } from "@/components/modals/ModalFormLayout";
 import { useNotices } from "@/lib/hooks/notices";
 import { useToast } from "@/hooks/useToast";
 import {
@@ -164,7 +166,7 @@ export default function NoticesCrud({
   };
 
   return (
-    <div className="space-y-6">
+    <div className={`${dashboardStyles.contentSection} space-y-6`}>
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold">Notices</h1>
         <button
@@ -235,26 +237,24 @@ export default function NoticesCrud({
                     </td>
                     <td className="p-4">
                       <span
-                        className={`px-3 py-1 rounded-full text-xs font-bold ${
-                          n.audience === "ALL"
+                        className={`px-3 py-1 rounded-full text-xs font-bold ${n.audience === "ALL"
                             ? "bg-green-900 text-green-200"
                             : n.audience === "MEMBERS"
-                            ? "bg-blue-900 text-blue-200"
-                            : "bg-purple-900 text-purple-200"
-                        }`}
+                              ? "bg-blue-900 text-blue-200"
+                              : "bg-purple-900 text-purple-200"
+                          }`}
                       >
                         {n.audience}
                       </span>
                     </td>
                     <td className="p-4">
                       <span
-                        className={`px-3 py-1 rounded-full text-xs font-bold ${
-                          n.status === "APPROVED"
+                        className={`px-3 py-1 rounded-full text-xs font-bold ${n.status === "APPROVED"
                             ? "bg-green-900 text-green-200"
                             : n.status === "PENDING"
-                            ? "bg-yellow-900 text-yellow-200"
-                            : "bg-red-900 text-red-200"
-                        }`}
+                              ? "bg-yellow-900 text-yellow-200"
+                              : "bg-red-900 text-red-200"
+                          }`}
                       >
                         {n.status}
                       </span>
@@ -358,13 +358,12 @@ export default function NoticesCrud({
                     </div>
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${
-                      n.status === "APPROVED"
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${n.status === "APPROVED"
                         ? "bg-green-900/60 text-green-300"
                         : n.status === "PENDING"
-                        ? "bg-yellow-900/60 text-yellow-300"
-                        : "bg-red-900/60 text-red-300"
-                    }`}
+                          ? "bg-yellow-900/60 text-yellow-300"
+                          : "bg-red-900/60 text-red-300"
+                      }`}
                   >
                     {n.status}
                   </span>
@@ -372,13 +371,12 @@ export default function NoticesCrud({
                 <div className="flex items-center justify-between text-xs text-gray-400">
                   <div className="flex items-center gap-2">
                     <span
-                      className={`px-2 py-0.5 rounded-full font-bold ${
-                        n.audience === "ALL"
+                      className={`px-2 py-0.5 rounded-full font-bold ${n.audience === "ALL"
                           ? "bg-green-900/50 text-green-300"
                           : n.audience === "MEMBERS"
-                          ? "bg-blue-900/50 text-blue-300"
-                          : "bg-purple-900/50 text-purple-300"
-                      }`}
+                            ? "bg-blue-900/50 text-blue-300"
+                            : "bg-purple-900/50 text-purple-300"
+                        }`}
                     >
                       {n.audience}
                     </span>
@@ -438,12 +436,13 @@ export default function NoticesCrud({
 
       {/* Create Notice Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4">
+        <div className={`${dashboardStyles.dialog} fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4`}>
           <div className="bg-[#1a1f3a] rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-gray-700">
             <div className="p-6 border-b border-gray-700 flex justify-between items-center sticky top-0 bg-[#1a1f3a] z-10">
               <h2 className="text-2xl font-bold text-white">
                 Create New Notice
               </h2>
+              <p className={dashboardStyles.dialogSubtitle}>Publish an announcement for your community.</p>
               <button
                 onClick={() => setShowCreateModal(false)}
                 className="text-gray-400 hover:text-white transition-colors"
@@ -452,94 +451,98 @@ export default function NoticesCrud({
               </button>
             </div>
             <form onSubmit={onCreate} className="p-6 space-y-4">
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Title
-                  </label>
-                  <input
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-white"
-                    placeholder="Notice Title"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Audience
-                  </label>
-                  <select
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-white"
-                    value={audience}
-                    onChange={(e) => setAudience(e.target.value)}
-                  >
-                    <option value="ALL">All</option>
-                    <option value="MEMBERS">Members</option>
-                    <option value="AMBASSADORS">Ambassadors</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Attachment (Optional)
-                  </label>
-                  <input
-                    type="file"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-700"
-                    onChange={(e) => setFile(e.target.files?.[0] || null)}
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="flex items-center gap-2 text-sm font-medium text-gray-300 cursor-pointer">
+              <ModalFormFields>
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Title
+                    </label>
                     <input
-                      type="checkbox"
-                      checked={pinned}
-                      onChange={(e) => setPinned(e.target.checked)}
-                      className="w-5 h-5 rounded border-gray-600 bg-[#252b47] text-purple-600 focus:ring-2 focus:ring-purple-500"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-white"
+                      placeholder="Notice Title"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      required
                     />
-                    <span className="flex items-center gap-2">
-                      <svg
-                        className="w-4 h-4"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                      </svg>
-                      Pin this notice (will appear at the top)
-                    </span>
-                  </label>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Audience
+                    </label>
+                    <select
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-white"
+                      value={audience}
+                      onChange={(e) => setAudience(e.target.value)}
+                    >
+                      <option value="ALL">All</option>
+                      <option value="MEMBERS">Members</option>
+                      <option value="AMBASSADORS">Ambassadors</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Attachment (Optional)
+                    </label>
+                    <input
+                      type="file"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-700"
+                      onChange={(e) => setFile(e.target.files?.[0] || null)}
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="flex items-center gap-2 text-sm font-medium text-gray-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={pinned}
+                        onChange={(e) => setPinned(e.target.checked)}
+                        className="w-5 h-5 rounded border-gray-600 bg-[#252b47] text-purple-600 focus:ring-2 focus:ring-purple-500"
+                      />
+                      <span className="flex items-center gap-2">
+                        <svg
+                          className="w-4 h-4"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                        </svg>
+                        Pin this notice (will appear at the top)
+                      </span>
+                    </label>
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Content
+                    </label>
+                    <textarea
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-white"
+                      rows={6}
+                      placeholder="Notice content..."
+                      value={content}
+                      onChange={(e) => setContent(e.target.value)}
+                      required
+                    />
+                  </div>
                 </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Content
-                  </label>
-                  <textarea
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-white"
-                    rows={6}
-                    placeholder="Notice content..."
-                    value={content}
-                    onChange={(e) => setContent(e.target.value)}
-                    required
-                  />
+              </ModalFormFields>
+              <ModalFormActions>
+                <div className="flex gap-3 pt-4">
+                  <button
+                    type="submit"
+                    disabled={isCreating}
+                    className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all shadow-lg"
+                  >
+                    {isCreating ? "Publishing..." : "Create Notice"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateModal(false)}
+                    disabled={isCreating}
+                    className="px-6 py-3 rounded-xl border-2 border-gray-600 text-gray-300 hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold"
+                  >
+                    Cancel
+                  </button>
                 </div>
-              </div>
-              <div className="flex gap-3 pt-4">
-                <button
-                  type="submit"
-                  disabled={isCreating}
-                  className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all shadow-lg"
-                >
-                  {isCreating ? "Publishing..." : "Create Notice"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowCreateModal(false)}
-                  disabled={isCreating}
-                  className="px-6 py-3 rounded-xl border-2 border-gray-600 text-gray-300 hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold"
-                >
-                  Cancel
-                </button>
-              </div>
+              </ModalFormActions>
             </form>
           </div>
         </div>
@@ -547,10 +550,11 @@ export default function NoticesCrud({
 
       {/* Edit Notice Modal */}
       {showEditModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4">
+        <div className={`${dashboardStyles.dialog} fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4`}>
           <div className="bg-[#1a1f3a] rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-gray-700">
             <div className="p-6 border-b border-gray-700 flex justify-between items-center sticky top-0 bg-[#1a1f3a] z-10">
               <h2 className="text-2xl font-bold text-white">Edit Notice</h2>
+              <p className={dashboardStyles.dialogSubtitle}>Review and update your announcement.</p>
               <button
                 onClick={() => setShowEditModal(false)}
                 className="text-gray-400 hover:text-white transition-colors"
@@ -559,93 +563,97 @@ export default function NoticesCrud({
               </button>
             </div>
             <form onSubmit={doEdit} className="p-6 space-y-4">
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Title
-                  </label>
-                  <input
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-white"
-                    value={editTitle}
-                    onChange={(e) => setEditTitle(e.target.value)}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Audience
-                  </label>
-                  <select
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-white"
-                    value={editAudience}
-                    onChange={(e) => setEditAudience(e.target.value)}
-                  >
-                    <option value="ALL">All</option>
-                    <option value="MEMBERS">Members</option>
-                    <option value="AMBASSADORS">Ambassadors</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Update Attachment
-                  </label>
-                  <input
-                    type="file"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-700"
-                    onChange={(e) => setEditFile(e.target.files?.[0] || null)}
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="flex items-center gap-2 text-sm font-medium text-gray-300 cursor-pointer">
+              <ModalFormFields>
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Title
+                    </label>
                     <input
-                      type="checkbox"
-                      checked={editPinned}
-                      onChange={(e) => setEditPinned(e.target.checked)}
-                      className="w-5 h-5 rounded border-gray-600 bg-[#252b47] text-purple-600 focus:ring-2 focus:ring-purple-500"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-white"
+                      value={editTitle}
+                      onChange={(e) => setEditTitle(e.target.value)}
+                      required
                     />
-                    <span className="flex items-center gap-2">
-                      <svg
-                        className="w-4 h-4"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                      </svg>
-                      Pin this notice (will appear at the top)
-                    </span>
-                  </label>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Audience
+                    </label>
+                    <select
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-white"
+                      value={editAudience}
+                      onChange={(e) => setEditAudience(e.target.value)}
+                    >
+                      <option value="ALL">All</option>
+                      <option value="MEMBERS">Members</option>
+                      <option value="AMBASSADORS">Ambassadors</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Update Attachment
+                    </label>
+                    <input
+                      type="file"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-700"
+                      onChange={(e) => setEditFile(e.target.files?.[0] || null)}
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="flex items-center gap-2 text-sm font-medium text-gray-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={editPinned}
+                        onChange={(e) => setEditPinned(e.target.checked)}
+                        className="w-5 h-5 rounded border-gray-600 bg-[#252b47] text-purple-600 focus:ring-2 focus:ring-purple-500"
+                      />
+                      <span className="flex items-center gap-2">
+                        <svg
+                          className="w-4 h-4"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                        </svg>
+                        Pin this notice (will appear at the top)
+                      </span>
+                    </label>
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Content
+                    </label>
+                    <textarea
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-white"
+                      rows={6}
+                      value={editContent}
+                      onChange={(e) => setEditContent(e.target.value)}
+                      required
+                    />
+                  </div>
                 </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Content
-                  </label>
-                  <textarea
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-white"
-                    rows={6}
-                    value={editContent}
-                    onChange={(e) => setEditContent(e.target.value)}
-                    required
-                  />
+              </ModalFormFields>
+              <ModalFormActions>
+                <div className="flex gap-3 pt-4">
+                  <button
+                    type="submit"
+                    disabled={isUpdating}
+                    className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all shadow-lg flex items-center justify-center gap-2"
+                  >
+                    <CheckIcon className="w-5 h-5" />
+                    {isUpdating ? "Updating..." : "Save Changes"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowEditModal(false)}
+                    disabled={isUpdating}
+                    className="px-6 py-3 rounded-xl border-2 border-gray-600 text-gray-300 hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold"
+                  >
+                    Cancel
+                  </button>
                 </div>
-              </div>
-              <div className="flex gap-3 pt-4">
-                <button
-                  type="submit"
-                  disabled={isUpdating}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all shadow-lg flex items-center justify-center gap-2"
-                >
-                  <CheckIcon className="w-5 h-5" />
-                  {isUpdating ? "Updating..." : "Save Changes"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowEditModal(false)}
-                  disabled={isUpdating}
-                  className="px-6 py-3 rounded-xl border-2 border-gray-600 text-gray-300 hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold"
-                >
-                  Cancel
-                </button>
-              </div>
+              </ModalFormActions>
             </form>
           </div>
         </div>
@@ -653,7 +661,7 @@ export default function NoticesCrud({
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && noticeToDelete && (
-        <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4">
+        <div className={`${dashboardStyles.dialog} fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4`}>
           <div className="bg-[#1a1f3a] rounded-2xl shadow-2xl max-w-md w-full border border-red-700">
             <div className="p-6 border-b border-gray-700">
               <h2 className="text-2xl font-bold text-red-400 flex items-center gap-2">
@@ -687,11 +695,11 @@ export default function NoticesCrud({
               <p className="text-gray-300">
                 Are you sure you want to delete this notice?
               </p>
-              <div className="flex gap-3 pt-2">
+              <div className={`${dashboardStyles.dialogActions} flex gap-3 pt-2`}>
                 <button
                   onClick={confirmDelete}
                   disabled={isDeleting}
-                  className="flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all shadow-lg flex items-center justify-center gap-2"
+                  className={`${dashboardStyles.dangerButton} flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all shadow-lg flex items-center justify-center gap-2`}
                 >
                   <TrashIcon className="w-5 h-5" />{" "}
                   {isDeleting ? "Deleting..." : "Yes, Delete Notice"}
@@ -715,7 +723,7 @@ export default function NoticesCrud({
       {/* Preview Modal */}
       {previewNotice && (
         <div
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          className={`${dashboardStyles.preview} fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4`}
           onClick={() => setPreviewNotice(null)}
         >
           <div

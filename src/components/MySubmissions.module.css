@@ -1,0 +1,108 @@
+.submissions {
+  max-width: 80rem;
+  margin-inline: auto;
+  color: #f1f5f9;
+}
+
+.submissions .header {
+  margin-bottom: 1.25rem;
+}
+
+.submissions .filterButton {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  border-width: 1px;
+  border-radius: 0.375rem;
+  font-weight: 500;
+  box-shadow: none;
+  transition: background-color 150ms;
+}
+
+.submissions button:focus-visible,
+.submissions a:focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: 2px;
+}
+
+.submissions .submissionSection {
+  --submission-icon: #6366f1;
+  border: 1px solid #334155;
+  border-radius: 0.5rem;
+  background: #1e2b3b;
+  backdrop-filter: none;
+}
+
+.submissionSection[data-submission-type="pink"] { --submission-icon: #f43f5e; }
+.submissionSection[data-submission-type="green"] { --submission-icon: #10b981; }
+.submissionSection[data-submission-type="blue"] { --submission-icon: #3b82f6; }
+.submissionSection[data-submission-type="yellow"],
+.submissionSection[data-submission-type="cyan"] { --submission-icon: #f59e0b; }
+
+.submissions .sectionHeader {
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.sectionHeader > div {
+  min-width: 0;
+}
+
+.sectionHeader h3 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
+.sectionHeader h3 > span {
+  display: inline-block;
+  margin-left: 0.375rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  background: #0f172a;
+  font-size: 0.625rem;
+}
+
+.submissions .sectionIcon {
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: var(--submission-icon);
+}
+
+.sectionIcon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: #f1f5f9;
+}
+
+.submissions .sectionBody {
+  padding: 0 1rem 1rem;
+}
+
+.submissions .cardHeading {
+  flex-wrap: wrap;
+}
+
+.submissions .cardHeading > div {
+  min-width: 8rem;
+}
+
+.submissions .description,
+.submissions .metadata {
+  overflow-wrap: anywhere;
+}
+
+.submissions .metadata {
+  min-width: 0;
+  padding: 0.375rem 0.5rem;
+  border-radius: 0.375rem;
+}
+
+.submissions .attachment,
+.submissions .link {
+  padding: 0.375rem 0.5rem;
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+}

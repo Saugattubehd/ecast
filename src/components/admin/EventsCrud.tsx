@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import dashboardStyles from "./AdminDashboard.module.css";
+import { ModalFormFields, ModalFormActions } from "@/components/modals/ModalFormLayout";
 import { useEvents } from "@/lib/hooks/events";
 import { useToast } from "@/hooks/useToast";
 import {
@@ -207,7 +209,7 @@ export default function EventsCrud({
   };
 
   return (
-    <div className="space-y-6">
+    <div className={`${dashboardStyles.contentSection} space-y-6`}>
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold">Events</h1>
         <button
@@ -288,13 +290,12 @@ export default function EventsCrud({
                       </td>
                       <td className="p-4">
                         <span
-                          className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                            event.status === "APPROVED"
+                          className={`px-3 py-1 rounded-full text-xs font-semibold ${event.status === "APPROVED"
                               ? "bg-green-900/50 text-green-300"
                               : event.status === "PENDING"
-                              ? "bg-yellow-900/50 text-yellow-300"
-                              : "bg-red-900/50 text-red-300"
-                          }`}
+                                ? "bg-yellow-900/50 text-yellow-300"
+                                : "bg-red-900/50 text-red-300"
+                            }`}
                         >
                           {event.status}
                         </span>
@@ -419,13 +420,14 @@ export default function EventsCrud({
 
       {/* Create Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className={`${dashboardStyles.dialog} fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4`}>
           <div className="bg-[#1a1f3a] rounded-2xl border border-gray-700 w-full max-w-3xl max-h-[90vh] overflow-y-auto">
             <div className="bg-[#252b47] px-6 py-4 flex items-center justify-between sticky top-0 z-10">
               <h3 className="text-xl font-bold text-white flex items-center gap-2">
                 <CalendarIcon className="w-6 h-6 text-blue-400" /> Create New
                 Event
               </h3>
+              <p className={dashboardStyles.dialogSubtitle}>Schedule and publish an event for your community.</p>
               <button
                 onClick={() => setShowCreateModal(false)}
                 className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
@@ -434,151 +436,155 @@ export default function EventsCrud({
               </button>
             </div>
             <form onSubmit={onCreate} className="p-6 space-y-4">
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Event Title *
-                  </label>
-                  <input
-                    type="text"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Enter event title"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Start Date *
-                  </label>
-                  <input
-                    type="date"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                    value={date}
-                    onChange={(e) => setDate(e.target.value)}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    End Date (Optional)
-                  </label>
-                  <input
-                    type="date"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                    value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Time (Optional)
-                  </label>
-                  <input
-                    type="time"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                    value={time}
-                    onChange={(e) => setTime(e.target.value)}
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Location *
-                  </label>
-                  <input
-                    type="text"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    placeholder="Event location"
-                    required
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Description
-                  </label>
-                  <textarea
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                    rows={4}
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Event description"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Event Image
-                  </label>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700"
-                    onChange={(e) => setImage(e.target.files?.[0] || null)}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Contact Email
-                  </label>
-                  <input
-                    type="email"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                    value={contactEmail}
-                    onChange={(e) => setContactEmail(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Registration/Form Link (Optional)
-                  </label>
-                  <input
-                    type="url"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                    placeholder="Google Forms, registration link, etc."
-                    value={formLink}
-                    onChange={(e) => setFormLink(e.target.value)}
-                  />
-                </div>
-                <div className="md:col-span-2 flex gap-6">
-                  <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+              <ModalFormFields>
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Event Title *
+                    </label>
                     <input
-                      type="checkbox"
-                      className="rounded"
-                      checked={featured}
-                      onChange={(e) => setFeatured(e.target.checked)}
+                      type="text"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="Enter event title"
+                      required
                     />
-                    <span>Featured Event</span>
-                  </label>
-                  <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Start Date *
+                    </label>
                     <input
-                      type="checkbox"
-                      className="rounded"
-                      checked={comingSoon}
-                      onChange={(e) => setComingSoon(e.target.checked)}
+                      type="date"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                      value={date}
+                      onChange={(e) => setDate(e.target.value)}
+                      required
                     />
-                    <span>Coming Soon</span>
-                  </label>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      End Date (Optional)
+                    </label>
+                    <input
+                      type="date"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                      value={endDate}
+                      onChange={(e) => setEndDate(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Time (Optional)
+                    </label>
+                    <input
+                      type="time"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                      value={time}
+                      onChange={(e) => setTime(e.target.value)}
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Location *
+                    </label>
+                    <input
+                      type="text"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                      value={location}
+                      onChange={(e) => setLocation(e.target.value)}
+                      placeholder="Event location"
+                      required
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Description
+                    </label>
+                    <textarea
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                      rows={4}
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder="Event description"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Event Image
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700"
+                      onChange={(e) => setImage(e.target.files?.[0] || null)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Contact Email
+                    </label>
+                    <input
+                      type="email"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                      value={contactEmail}
+                      onChange={(e) => setContactEmail(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Registration/Form Link (Optional)
+                    </label>
+                    <input
+                      type="url"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                      placeholder="Google Forms, registration link, etc."
+                      value={formLink}
+                      onChange={(e) => setFormLink(e.target.value)}
+                    />
+                  </div>
+                  <div className="md:col-span-2 flex gap-6">
+                    <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="rounded"
+                        checked={featured}
+                        onChange={(e) => setFeatured(e.target.checked)}
+                      />
+                      <span>Featured Event</span>
+                    </label>
+                    <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="rounded"
+                        checked={comingSoon}
+                        onChange={(e) => setComingSoon(e.target.checked)}
+                      />
+                      <span>Coming Soon</span>
+                    </label>
+                  </div>
                 </div>
-              </div>
-              <div className="flex gap-3 pt-4">
-                <button
-                  type="submit"
-                  disabled={isCreating}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed px-6 py-3 rounded-xl font-semibold transition-all"
-                >
-                  {isCreating ? "Creating..." : "Create Event"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowCreateModal(false)}
-                  disabled={isCreating}
-                  className="px-6 py-3 border border-gray-600 rounded-xl hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  Cancel
-                </button>
-              </div>
+              </ModalFormFields>
+              <ModalFormActions>
+                <div className="flex gap-3 pt-4">
+                  <button
+                    type="submit"
+                    disabled={isCreating}
+                    className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed px-6 py-3 rounded-xl font-semibold transition-all"
+                  >
+                    {isCreating ? "Creating..." : "Create Event"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateModal(false)}
+                    disabled={isCreating}
+                    className="px-6 py-3 border border-gray-600 rounded-xl hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </ModalFormActions>
             </form>
           </div>
         </div>
@@ -587,13 +593,14 @@ export default function EventsCrud({
       {/* Edit Modal and Delete Modal are omitted here for brevity; keep as in existing admin.tsx if needed */}
 
       {showEditModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className={`${dashboardStyles.dialog} fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4`}>
           <div className="bg-[#1a1f3a] rounded-2xl border border-gray-700 w-full max-w-3xl max-h-[90vh] overflow-y-auto">
             <div className="bg-[#252b47] px-6 py-4 flex items-center justify-between sticky top-0 z-10">
               <h3 className="text-xl font-bold text-white flex items-center gap-2">
                 <PencilSquareIcon className="w-6 h-6 text-blue-400" /> Edit
                 Event
               </h3>
+              <p className={dashboardStyles.dialogSubtitle}>Review and update the event details and schedule.</p>
               <button
                 onClick={() => setShowEditModal(false)}
                 className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
@@ -602,153 +609,157 @@ export default function EventsCrud({
               </button>
             </div>
             <form onSubmit={doEdit} className="p-6 space-y-4">
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Event Title *
-                  </label>
-                  <input
-                    type="text"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                    value={editTitle}
-                    onChange={(e) => setEditTitle(e.target.value)}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Start Date *
-                  </label>
-                  <input
-                    type="date"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                    value={editDate}
-                    onChange={(e) => setEditDate(e.target.value)}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    End Date (Optional)
-                  </label>
-                  <input
-                    type="date"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                    value={editEndDate}
-                    onChange={(e) => setEditEndDate(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Time (Optional)
-                  </label>
-                  <input
-                    type="time"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                    value={editTime}
-                    onChange={(e) => setEditTime(e.target.value)}
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Location *
-                  </label>
-                  <input
-                    type="text"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                    value={editLocation}
-                    onChange={(e) => setEditLocation(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Description
-                  </label>
-                  <textarea
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                    rows={4}
-                    value={editDesc}
-                    onChange={(e) => setEditDesc(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Event Image
-                  </label>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700"
-                    onChange={(e) => setEditImage(e.target.files?.[0] || null)}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Contact Email
-                  </label>
-                  <input
-                    type="email"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                    value={editContactEmail}
-                    onChange={(e) => setEditContactEmail(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Registration/Form Link (Optional)
-                  </label>
-                  <input
-                    type="url"
-                    className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                    placeholder="Google Forms, registration link, etc."
-                    value={editFormLink}
-                    onChange={(e) => setEditFormLink(e.target.value)}
-                  />
-                </div>
-                <div className="md:col-span-2 flex gap-6">
-                  <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+              <ModalFormFields>
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Event Title *
+                    </label>
                     <input
-                      type="checkbox"
-                      className="rounded"
-                      checked={editFeatured}
-                      onChange={(e) => setEditFeatured(e.target.checked)}
+                      type="text"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                      value={editTitle}
+                      onChange={(e) => setEditTitle(e.target.value)}
+                      required
                     />
-                    <span>Featured Event</span>
-                  </label>
-                  <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Start Date *
+                    </label>
                     <input
-                      type="checkbox"
-                      className="rounded"
-                      checked={editComingSoon}
-                      onChange={(e) => setEditComingSoon(e.target.checked)}
+                      type="date"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                      value={editDate}
+                      onChange={(e) => setEditDate(e.target.value)}
+                      required
                     />
-                    <span>Coming Soon</span>
-                  </label>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      End Date (Optional)
+                    </label>
+                    <input
+                      type="date"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                      value={editEndDate}
+                      onChange={(e) => setEditEndDate(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Time (Optional)
+                    </label>
+                    <input
+                      type="time"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                      value={editTime}
+                      onChange={(e) => setEditTime(e.target.value)}
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Location *
+                    </label>
+                    <input
+                      type="text"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                      value={editLocation}
+                      onChange={(e) => setEditLocation(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Description
+                    </label>
+                    <textarea
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                      rows={4}
+                      value={editDesc}
+                      onChange={(e) => setEditDesc(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Event Image
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700"
+                      onChange={(e) => setEditImage(e.target.files?.[0] || null)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Contact Email
+                    </label>
+                    <input
+                      type="email"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                      value={editContactEmail}
+                      onChange={(e) => setEditContactEmail(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Registration/Form Link (Optional)
+                    </label>
+                    <input
+                      type="url"
+                      className="w-full bg-[#252b47] border border-gray-600 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                      placeholder="Google Forms, registration link, etc."
+                      value={editFormLink}
+                      onChange={(e) => setEditFormLink(e.target.value)}
+                    />
+                  </div>
+                  <div className="md:col-span-2 flex gap-6">
+                    <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="rounded"
+                        checked={editFeatured}
+                        onChange={(e) => setEditFeatured(e.target.checked)}
+                      />
+                      <span>Featured Event</span>
+                    </label>
+                    <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="rounded"
+                        checked={editComingSoon}
+                        onChange={(e) => setEditComingSoon(e.target.checked)}
+                      />
+                      <span>Coming Soon</span>
+                    </label>
+                  </div>
                 </div>
-              </div>
-              <div className="flex gap-3 pt-4">
-                <button
-                  type="submit"
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-xl font-semibold transition-all"
-                >
-                  Save Changes
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowEditModal(false)}
-                  className="px-6 py-3 border border-gray-600 rounded-xl hover:bg-gray-700 transition-colors"
-                >
-                  Cancel
-                </button>
-              </div>
+              </ModalFormFields>
+              <ModalFormActions>
+                <div className="flex gap-3 pt-4">
+                  <button
+                    type="submit"
+                    className="flex-1 bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-xl font-semibold transition-all"
+                  >
+                    Save Changes
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowEditModal(false)}
+                    className="px-6 py-3 border border-gray-600 rounded-xl hover:bg-gray-700 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </ModalFormActions>
             </form>
           </div>
         </div>
       )}
 
       {showDeleteModal && selectedEvent && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className={`${dashboardStyles.dialog} fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4`}>
           <div className="bg-[#1a1f3a] rounded-2xl border border-gray-700 w-full max-w-md">
             <div className="bg-[#252b47] px-6 py-4 flex items-center justify-between">
               <h3 className="text-xl font-bold text-white flex items-center gap-2">
@@ -769,10 +780,10 @@ export default function EventsCrud({
                 </span>
                 "?
               </p>
-              <div className="flex gap-3">
+              <div className={`${dashboardStyles.dialogActions} flex gap-3`}>
                 <button
                   onClick={onDelete}
-                  className="flex-1 bg-red-600 hover:bg-red-700 px-6 py-3 rounded-xl font-semibold transition-all"
+                  className={`${dashboardStyles.dangerButton} flex-1 bg-red-600 hover:bg-red-700 px-6 py-3 rounded-xl font-semibold transition-all`}
                 >
                   Delete
                 </button>
@@ -791,7 +802,7 @@ export default function EventsCrud({
       {/* Preview */}
       {previewEvent && (
         <div
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          className={`${dashboardStyles.preview} fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4`}
           onClick={() => setPreviewEvent(null)}
         >
           <div

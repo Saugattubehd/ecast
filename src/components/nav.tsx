@@ -96,6 +96,9 @@ const NavBar: React.FC = () => {
       : getRoleDisplay(role);
   };
 
+  // The dashboard sidebar already shows the name and role, so the navbar stays compact there.
+  const compactAccount = router.pathname === "/me";
+
   return (
     <nav className="sticky top-0 left-0 z-50 w-full bg-slate-900/95 backdrop-filter backdrop-blur-xl border-b border-white/10 shadow-2xl">
       {/* Animated Background Pattern */}
@@ -210,6 +213,7 @@ const NavBar: React.FC = () => {
                   type="button"
                   id="account-menu-toggle"
                   aria-label={`Account options for ${me.full_name || me.username || "User"}`}
+                  title={compactAccount ? me.full_name || me.username : undefined}
                   aria-expanded={userOpen}
                   aria-controls={userOpen ? "account-menu-panel" : undefined}
                   onClick={(e) => {
@@ -217,7 +221,9 @@ const NavBar: React.FC = () => {
                     setOpenMenu(null);
                     setUserOpen((v) => !v);
                   }}
-                  className={`flex items-center gap-3 border px-3 py-2 rounded-xl transition-colors w-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 ${
+                  className={`flex items-center border py-2 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 ${
+                    compactAccount ? "gap-2 px-2" : "gap-3 px-3 w-60"
+                  } ${
                     userOpen
                       ? "bg-blue-500/10 border-blue-400/40"
                       : "bg-white/5 hover:bg-white/10 border-white/10 hover:border-blue-400/40"
@@ -250,16 +256,18 @@ const NavBar: React.FC = () => {
                         .toUpperCase()}
                     </span>
                   )}
-                  <div className="flex-1 text-left min-w-0">
-                    <div className="text-sm font-semibold text-white truncate">
-                      {me.full_name || me.username}
-                    </div>
-                    {roleLabel() && (
-                      <div className="text-xs text-blue-400 truncate">
-                        {roleLabel()}
+                  {!compactAccount && (
+                    <div className="flex-1 text-left min-w-0">
+                      <div className="text-sm font-semibold text-white truncate">
+                        {me.full_name || me.username}
                       </div>
-                    )}
-                  </div>
+                      {roleLabel() && (
+                        <div className="text-xs text-blue-400 truncate">
+                          {roleLabel()}
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <ChevronDownIcon
                     className={`w-4 h-4 transition-transform flex-shrink-0 text-gray-400 ${
                       userOpen ? "rotate-180" : ""
@@ -271,7 +279,9 @@ const NavBar: React.FC = () => {
                     id="account-menu-panel"
                     role="region"
                     aria-labelledby="account-menu-toggle"
-                    className="absolute top-full inset-x-0 mt-2 w-full max-h-[calc(100dvh-7rem)] overflow-y-auto bg-slate-900/95 backdrop-filter backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl shadow-black/40 z-50"
+                    className={`absolute top-full mt-2 max-h-[calc(100dvh-7rem)] overflow-y-auto bg-slate-900/95 backdrop-filter backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl shadow-black/40 z-50 ${
+                      compactAccount ? "right-0 w-60" : "inset-x-0 w-full"
+                    }`}
                   >
                     {/* User Info Header */}
                     <div className="px-5 py-5 border-b border-white/10">

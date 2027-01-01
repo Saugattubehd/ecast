@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import dashboardStyles from "./AdminDashboard.module.css";
 import { useBlogs } from "@/lib/hooks/blogs";
 import { useToast } from "@/hooks/useToast";
 import {
@@ -177,7 +178,7 @@ export default function BlogsCrud({
   };
 
   return (
-    <div className="space-y-6">
+    <div className={`${dashboardStyles.contentSection} space-y-6`}>
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold">Blogs</h1>
         <button
@@ -227,9 +228,8 @@ export default function BlogsCrud({
                   const coverUrl =
                     b.cover_image && b.cover_image.startsWith("http")
                       ? b.cover_image
-                      : `${process.env.NEXT_PUBLIC_BACKEND_URL || ""}${
-                          b.cover_image || ""
-                        }`;
+                      : `${process.env.NEXT_PUBLIC_BACKEND_URL || ""}${b.cover_image || ""
+                      }`;
                   return (
                     <tr
                       key={b.id}
@@ -250,13 +250,12 @@ export default function BlogsCrud({
                       </td>
                       <td className="p-4">
                         <span
-                          className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                            b.status === "APPROVED"
+                          className={`px-3 py-1 rounded-full text-xs font-semibold ${b.status === "APPROVED"
                               ? "bg-green-900/50 text-green-300"
                               : b.status === "PENDING"
-                              ? "bg-yellow-900/50 text-yellow-300"
-                              : "bg-red-900/50 text-red-300"
-                          }`}
+                                ? "bg-yellow-900/50 text-yellow-300"
+                                : "bg-red-900/50 text-red-300"
+                            }`}
                         >
                           {b.status}
                         </span>
@@ -339,9 +338,8 @@ export default function BlogsCrud({
               const coverUrl =
                 b.cover_image && b.cover_image.startsWith("http")
                   ? b.cover_image
-                  : `${process.env.NEXT_PUBLIC_BACKEND_URL || ""}${
-                      b.cover_image || ""
-                    }`;
+                  : `${process.env.NEXT_PUBLIC_BACKEND_URL || ""}${b.cover_image || ""
+                  }`;
               return (
                 <div
                   key={b.id}
@@ -366,13 +364,12 @@ export default function BlogsCrud({
                       )}
                       <div className="mt-2 flex items-center gap-2">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                            b.status === "APPROVED"
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${b.status === "APPROVED"
                               ? "bg-green-900/60 text-green-300"
                               : b.status === "PENDING"
-                              ? "bg-yellow-900/60 text-yellow-300"
-                              : "bg-red-900/60 text-red-300"
-                          }`}
+                                ? "bg-yellow-900/60 text-yellow-300"
+                                : "bg-red-900/60 text-red-300"
+                            }`}
                         >
                           {b.status}
                         </span>
@@ -431,13 +428,14 @@ export default function BlogsCrud({
 
       {/* Create Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className={`${dashboardStyles.dialog} fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4`}>
           <div className="bg-[#1a1f3a] rounded-2xl border border-gray-700 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="bg-[#252b47] px-6 py-4 flex items-center justify-between sticky top-0 z-10">
               <h3 className="text-xl font-bold text-white flex items-center gap-2">
                 <DocumentTextIcon className="w-6 h-6 text-pink-400" /> Create
                 New Blog Post
               </h3>
+              <p className={dashboardStyles.dialogSubtitle}>Share a new post with your community.</p>
               <button
                 onClick={() => setShowCreateModal(false)}
                 className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
@@ -450,6 +448,7 @@ export default function BlogsCrud({
               submitLabel={isCreating ? "Publishing..." : "Create Blog"}
               loading={isCreating}
               onSubmit={onCreate}
+              onCancel={() => setShowCreateModal(false)}
             />
           </div>
         </div>
@@ -457,13 +456,14 @@ export default function BlogsCrud({
 
       {/* Edit Modal */}
       {showEditModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className={`${dashboardStyles.dialog} fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4`}>
           <div className="bg-[#1a1f3a] rounded-2xl border border-gray-700 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="bg-[#252b47] px-6 py-4 flex items-center justify-between sticky top-0 z-10">
               <h3 className="text-xl font-bold text-white flex items-center gap-2">
                 <PencilSquareIcon className="w-6 h-6 text-blue-400" /> Edit Blog
                 Post
               </h3>
+              <p className={dashboardStyles.dialogSubtitle}>Review and update your blog post.</p>
               <button
                 onClick={() => setShowEditModal(false)}
                 className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
@@ -481,6 +481,7 @@ export default function BlogsCrud({
               submitLabel={isUpdating ? "Updating..." : "Save Changes"}
               loading={isUpdating}
               onSubmit={doEdit}
+              onCancel={() => setShowEditModal(false)}
             />
           </div>
         </div>
@@ -488,7 +489,7 @@ export default function BlogsCrud({
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && selectedBlog && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className={`${dashboardStyles.dialog} fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4`}>
           <div className="bg-[#1a1f3a] rounded-2xl border border-gray-700 w-full max-w-md">
             <div className="bg-[#252b47] px-6 py-4 flex items-center justify-between">
               <h3 className="text-xl font-bold text-white flex items-center gap-2">
@@ -509,11 +510,11 @@ export default function BlogsCrud({
                 </span>
                 "? This action cannot be undone.
               </p>
-              <div className="flex gap-3">
+              <div className={`${dashboardStyles.dialogActions} flex gap-3`}>
                 <button
                   onClick={onDelete}
                   disabled={isDeleting}
-                  className="flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-600 disabled:cursor-not-allowed px-6 py-3 rounded-xl font-semibold transition-all"
+                  className={`${dashboardStyles.dangerButton} flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-600 disabled:cursor-not-allowed px-6 py-3 rounded-xl font-semibold transition-all`}
                 >
                   {isDeleting ? "Deleting..." : "Delete"}
                 </button>
@@ -533,7 +534,7 @@ export default function BlogsCrud({
       {/* Preview */}
       {previewBlog && (
         <div
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          className={`${dashboardStyles.preview} fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4`}
           onClick={() => setPreviewBlog(null)}
         >
           <div

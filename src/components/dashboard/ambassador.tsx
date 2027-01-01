@@ -9,6 +9,10 @@ import RichTextEditor from "@/components/RichTextEditor";
 import { useTasks } from "@/lib/hooks/tasks";
 import MySubmissions from "@/components/MySubmissions";
 import { useToast } from "@/hooks/useToast";
+import { useDashboardSection } from "@/hooks/useDashboardSection";
+import { DashboardModalThemeProvider } from "@/components/modals/DashboardModalTheme";
+import contentTabStyles from "@/components/dashboard-member/MemberContentTabs.module.css";
+import DashboardSelect, { toTaskOptions } from "@/components/DashboardSelect";
 import { ToastContainer } from "@/components/Toast";
 import BlogsSection from "@/components/dashboard-member/sections/BlogsSection";
 import CreateBlogModal from "@/components/modals/CreateBlogModal";
@@ -24,6 +28,7 @@ import {
 import { authedFetch } from "@/lib/apiClient";
 
 const base = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+const dashboardSections = ["overview", "blog", "submit", "submissions"];
 
 export default function AmbassadorDashboard() {
   const [authReady, setAuthReady] = useState(false);
@@ -35,7 +40,7 @@ export default function AmbassadorDashboard() {
     avatarUrl?: string;
   }>();
   const [showProfileModal, setShowProfileModal] = useState(false);
-  const [activeSection, setActiveSection] = useState("overview");
+  const [activeSection, setActiveSection] = useDashboardSection(dashboardSections);
   const [tasks, setTasks] = useState<any[]>([]);
   const [subMsg, setSubMsg] = useState("");
   const [selTask, setSelTask] = useState("");
@@ -237,9 +242,9 @@ export default function AmbassadorDashboard() {
   ];
 
   return (
-    <>
+    <DashboardModalThemeProvider section={activeSection}>
       <NavBar />
-      <div className="md:flex md:items-start bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white min-h-screen w-full overflow-x-clip">
+      <div className="md:flex md:items-start text-white min-h-screen w-full overflow-x-clip bg-[#111827]">
         {/* Sidebar */}
         <Sidebar
           expanded={!sidebarCollapsed}
@@ -302,7 +307,8 @@ export default function AmbassadorDashboard() {
 
         {/* Main Content */}
         <div
-          className="min-w-0 flex-1 ml-0 p-4 md:p-6 transition-all duration-300"
+          className={`${contentTabStyles.memberContentTabs} min-w-0 flex-1 ml-0 p-4 md:p-6 transition-all duration-300`}
+          data-content-section={activeSection}
         >
           {/* Overview Section */}
           {activeSection === "overview" && (
@@ -332,70 +338,79 @@ export default function AmbassadorDashboard() {
 
           {/* Submit Task Section */}
           {activeSection === "submit" && (
-            <div className="max-w-2xl">
-              <h1 className="text-2xl font-bold mb-6 flex items-center gap-3">
-                <ClipboardDocumentCheckIcon className="w-8 h-8 text-blue-400" />
-                Submit Task
-              </h1>
+            <div className={`${contentTabStyles.section} ${contentTabStyles.taskSection} max-w-2xl`}>
+              <div className={contentTabStyles.header}>
+                <h1 className={`${contentTabStyles.title} text-2xl font-bold mb-6 flex items-center gap-3`}>
+                  <div className={`${contentTabStyles.titleIcon} flex items-center justify-center`}>
+                    <ClipboardDocumentCheckIcon className="w-8 h-8 text-white" />
+                  </div>
+                  Submit Task
+                </h1>
+                <p>Complete your assigned tasks</p>
+              </div>
               <form
                 onSubmit={submitTask}
-                className="bg-gray-800/50 backdrop-blur p-8 rounded-xl border border-gray-700 shadow-xl space-y-5"
+                className={`${contentTabStyles.panel} ${contentTabStyles.taskForm} bg-gray-800/50 backdrop-blur p-8 rounded-xl border border-gray-700 shadow-xl`}
               >
-                {subMsg && (
-                  <div
-                    className={`p-4 rounded-lg ${
-                      subMsg.includes("failed")
-                        ? "bg-red-900/50 text-red-300"
-                        : "bg-green-900/50 text-green-300"
-                    }`}
-                  >
-                    {subMsg}
+                <div className={contentTabStyles.taskFields}>
+                  {subMsg && (
+                    <div
+                      role="status"
+                      className={`${contentTabStyles.taskFeedback} p-4 rounded-lg ${                      subMsg === "Submitted for review"
+                        ? "bg-green-900/50 text-green-300"
+                        : "bg-red-900/50 text-red-300"
+                        }`}
+                    >
+                      {subMsg}
+                    </div>
+                  )}
+                  <div>
+                    <label
+                      id="ambassador-task-select-label"
+                      className="block text-sm font-medium mb-2 text-gray-300"
+                    >
+                      Select Task
+                    </label>
+                    <DashboardSelect
+                      labelId="ambassador-task-select-label"
+                      value={selTask}
+                      onChange={setSelTask}
+                      options={toTaskOptions(tasks)}
+                      placeholder="Choose a task..."
+                      emptyText="No tasks assigned yet"
+                      searchPlaceholder="Search tasks..."
+                      required
+                    />
                   </div>
-                )}
-                <div>
-                  <label className="block text-sm font-medium mb-2 text-gray-300">
-                    Select Task
-                  </label>
-                  <select
-                    className="w-full p-3 bg-gray-900 border border-gray-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-                    value={selTask}
-                    onChange={(e) => setSelTask(e.target.value)}
-                    required
-                  >
-                    <option value="">Choose a task...</option>
-                    {tasks.map((t: any) => (
-                      <option key={t.id} value={t.id}>
-                        {t.title}
-                      </option>
-                    ))}
-                  </select>
+                  <div>
+                    <label className="block text-sm font-medium mb-2 text-gray-300">
+                      Notes or Description
+                    </label>
+                    <textarea
+                      className="w-full p-3 bg-gray-900 border border-gray-700 rounded-lg h-40 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                      placeholder="Describe your submission..."
+                      value={subText}
+                      onChange={(e) => setSubText(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2 text-gray-300">
+                      Attachment (optional)
+                    </label>
+                    <input
+                      className="w-full p-3 bg-gray-900 border border-gray-700 rounded-lg file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white hover:file:bg-blue-700 transition"
+                      type="file"
+                      onChange={(e) => setSubFile(e.target.files?.[0] || null)}
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2 text-gray-300">
-                    Notes or Description
-                  </label>
-                  <textarea
-                    className="w-full p-3 bg-gray-900 border border-gray-700 rounded-lg h-40 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-                    placeholder="Describe your submission..."
-                    value={subText}
-                    onChange={(e) => setSubText(e.target.value)}
-                    required
-                  />
+                <div className={contentTabStyles.taskActions}>
+                  <button className={`${contentTabStyles.primaryButton} w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 p-4 rounded-lg font-semibold shadow-lg transition-all hover:scale-105 flex items-center justify-center gap-2`}>
+                    <PaperAirplaneIcon className="w-5 h-5" />
+                    Submit Task
+                  </button>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2 text-gray-300">
-                    Attachment (optional)
-                  </label>
-                  <input
-                    className="w-full p-3 bg-gray-900 border border-gray-700 rounded-lg file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white hover:file:bg-blue-700 transition"
-                    type="file"
-                    onChange={(e) => setSubFile(e.target.files?.[0] || null)}
-                  />
-                </div>
-                <button className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 p-4 rounded-lg font-semibold shadow-lg transition-all hover:scale-105 flex items-center justify-center gap-2">
-                  <PaperAirplaneIcon className="w-5 h-5" />
-                  Submit Task
-                </button>
               </form>
             </div>
           )}
@@ -403,7 +418,6 @@ export default function AmbassadorDashboard() {
           {/* My Submissions */}
           {activeSection === "submissions" && (
             <div>
-              <h1 className="text-2xl font-bold mb-6">My Submissions</h1>
               <MySubmissions role={"AMBASSADOR"} showTasks={true} />
             </div>
           )}
@@ -419,6 +433,6 @@ export default function AmbassadorDashboard() {
 
       <ToastContainer toasts={toast.toasts} removeToast={toast.removeToast} />
       <Footer />
-    </>
+    </DashboardModalThemeProvider>
   );
 }

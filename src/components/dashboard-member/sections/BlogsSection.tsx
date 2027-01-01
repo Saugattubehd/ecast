@@ -6,6 +6,7 @@ import {
   TrashIcon,
 } from "@heroicons/react/24/outline";
 import EditBlogModal from "../modals/EditBlogModal";
+import styles from "../MemberContentTabs.module.css";
 
 interface BlogsSectionProps {
   myBlogs: any[];
@@ -51,12 +52,12 @@ export default function BlogsSection({
   };
 
   return (
-    <div className="animate-fade-in">
+    <div className={`${styles.section} animate-fade-in`}>
       {/* Header with Create Button */}
-      <div className="mb-8 flex items-center justify-between">
+      <div className={`${styles.header} mb-8 flex items-center justify-between`}>
         <div>
-          <h1 className="text-2xl font-bold mb-3 flex items-center gap-3 bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">
-            <div className="w-12 h-12 bg-gradient-to-br from-pink-600 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg shadow-pink-500/30">
+          <h1 className={`${styles.title} text-2xl font-bold mb-3 flex items-center gap-3 bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent`}>
+            <div className={`${styles.titleIcon} w-12 h-12 bg-gradient-to-br from-pink-600 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg shadow-pink-500/30`}>
               <DocumentTextIcon className="w-7 h-7 text-white" />
             </div>
             My Blogs
@@ -67,7 +68,7 @@ export default function BlogsSection({
         </div>
         <button
           onClick={onCreateClick}
-          className="bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-700 hover:to-purple-700 px-6 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg hover:shadow-pink-500/30 transition-all duration-300 hover:scale-105"
+          className={`${styles.primaryButton} bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-700 hover:to-purple-700 px-6 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg hover:shadow-pink-500/30 transition-all duration-300 hover:scale-105`}
         >
           <PlusIcon className="w-5 h-5" />
           Create Blog
@@ -75,19 +76,19 @@ export default function BlogsSection({
       </div>
 
       {/* My Blogs List */}
-      <div className="bg-gradient-to-br from-gray-800/60 via-gray-800/40 to-gray-900/60 backdrop-blur-xl p-8 rounded-3xl border border-gray-700/50 shadow-2xl">
+      <div className={`${styles.panel} bg-gradient-to-br from-gray-800/60 via-gray-800/40 to-gray-900/60 backdrop-blur-xl p-8 rounded-3xl border border-gray-700/50 shadow-2xl`}>
         {myBlogs.length === 0 ? (
-          <div className="text-center py-16">
-            <DocumentTextIcon className="w-20 h-20 text-gray-600 mx-auto mb-6" />
-            <p className="text-gray-400 text-lg font-semibold mb-2">
+          <div className={`${styles.emptyState} text-center py-16`}>
+            <DocumentTextIcon className={`${styles.emptyIcon} w-20 h-20 text-gray-600 mx-auto mb-6`} />
+            <p className={`${styles.emptyTitle} text-gray-400 text-lg font-semibold mb-2`}>
               No blogs created yet
             </p>
-            <p className="text-gray-500 text-xs mb-6">
+            <p className={`${styles.emptyDescription} text-gray-500 text-xs mb-6`}>
               Create your first blog post to share your ideas with the community
             </p>
             <button
               onClick={onCreateClick}
-              className="bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-700 hover:to-purple-700 px-6 py-3 rounded-xl font-bold inline-flex items-center gap-2 shadow-lg transition-all duration-300"
+              className={`${styles.primaryButton} bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-700 hover:to-purple-700 px-6 py-3 rounded-xl font-bold inline-flex items-center gap-2 shadow-lg transition-all duration-300`}
             >
               <PlusIcon className="w-5 h-5" />
               Create Your First Blog
@@ -98,9 +99,9 @@ export default function BlogsSection({
             {myBlogs.map((b: any) => (
               <div
                 key={b.id}
-                className="group bg-gradient-to-r from-gray-900/60 to-gray-800/60 p-6 rounded-2xl border border-gray-700/50 hover:border-pink-500/30 transition-all duration-300"
+                className={`${styles.contentCard} group bg-gradient-to-r from-gray-900/60 to-gray-800/60 p-6 rounded-2xl border border-gray-700/50 hover:border-pink-500/30 transition-all duration-300`}
               >
-                <div className="flex items-start gap-4">
+                <div className={`${styles.cardBody} flex items-start gap-4`}>
                   {b.cover_image && (
                     <div className="w-32 h-24 flex-shrink-0">
                       <img
@@ -110,7 +111,7 @@ export default function BlogsSection({
                       />
                     </div>
                   )}
-                  <div className="flex-1 min-w-0">
+                  <div className={`${styles.cardContent} flex-1 min-w-0`}>
                     <h4 className="font-bold text-sm text-white mb-2">
                       {b.title}
                     </h4>
@@ -137,7 +138,7 @@ export default function BlogsSection({
                     </div>
                   </div>
                   {canEditOrDeleteBlog(b) && (
-                    <div className="flex gap-2 flex-shrink-0">
+                    <div className={`${styles.cardActions} flex gap-2 flex-shrink-0`}>
                       <button
                         onClick={() => handleEditClick(b)}
                         className="px-4 py-2 bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 rounded-lg font-medium transition-all border border-blue-500/30 hover:scale-105"

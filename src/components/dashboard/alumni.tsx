@@ -8,6 +8,9 @@ import MySubmissions from "@/components/MySubmissions";
 import { useBlogs } from "@/lib/hooks/blogs";
 import { useResearch } from "@/lib/hooks/research";
 import { useToast } from "@/hooks/useToast";
+import { useDashboardSection } from "@/hooks/useDashboardSection";
+import { DashboardModalThemeProvider } from "@/components/modals/DashboardModalTheme";
+import contentTabStyles from "@/components/dashboard-member/MemberContentTabs.module.css";
 import { ToastContainer } from "@/components/Toast";
 import BlogsSection from "@/components/dashboard-member/sections/BlogsSection";
 import CreateBlogModal from "@/components/modals/CreateBlogModal";
@@ -25,6 +28,7 @@ import {
 import { authedFetch } from "@/lib/apiClient";
 
 const base = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+const dashboardSections = ["overview", "blog", "submissions", "research"];
 
 export default function AlumniDashboard() {
   const [authReady, setAuthReady] = useState(false);
@@ -36,7 +40,7 @@ export default function AlumniDashboard() {
     avatarUrl?: string;
   }>();
   const [showProfileModal, setShowProfileModal] = useState(false);
-  const [activeSection, setActiveSection] = useState("overview");
+  const [activeSection, setActiveSection] = useDashboardSection(dashboardSections);
   const [stats, setStats] = useState<any>(null);
   const [myBlogs, setMyBlogs] = useState<any[]>([]);
   const [myResearch, setMyResearch] = useState<any[]>([]);
@@ -305,9 +309,9 @@ export default function AlumniDashboard() {
   if (!authReady) return null;
 
   return (
-    <>
+    <DashboardModalThemeProvider section={activeSection}>
       <NavBar />
-      <div className="md:flex md:items-start bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white min-h-screen w-full overflow-x-clip">
+      <div className="md:flex md:items-start text-white min-h-screen w-full overflow-x-clip bg-[#111827]">
         {/* Sidebar */}
         <Sidebar
           expanded={!sidebarCollapsed}
@@ -391,7 +395,8 @@ export default function AlumniDashboard() {
 
         {/* Main Content */}
         <div
-          className="min-w-0 flex-1 ml-0 p-4 md:p-6 transition-all duration-300"
+          className={`${contentTabStyles.memberContentTabs} min-w-0 flex-1 ml-0 p-4 md:p-6 transition-all duration-300`}
+          data-content-section={activeSection}
         >
           {/* Profile Completion Hint */}
           {(() => {
@@ -402,10 +407,10 @@ export default function AlumniDashboard() {
 
             if (!hasWorkplace) {
               return (
-                <div className="mb-6 bg-gradient-to-r from-purple-900/40 to-blue-900/40 border border-purple-500/30 rounded-xl p-4 flex items-start gap-4 shadow-lg">
-                  <div className="flex-shrink-0 w-10 h-10 bg-purple-600/20 rounded-full flex items-center justify-center">
+                <div className="mb-5 max-w-7xl mx-auto bg-[#1e2b3b] border border-slate-700 rounded-lg p-4 flex items-start gap-4 shadow-sm">
+                  <div className="flex-shrink-0 w-8 h-8 bg-indigo-500 rounded-full flex items-center justify-center">
                     <svg
-                      className="w-6 h-6 text-purple-400"
+                      className="w-5 h-5 text-white"
                       fill="currentColor"
                       viewBox="0 0 20 20"
                     >
@@ -418,16 +423,16 @@ export default function AlumniDashboard() {
                     </svg>
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-semibold text-white mb-1">
+                    <h3 className="text-sm font-semibold text-slate-100 mb-1">
                       Complete Your Profile
                     </h3>
-                    <p className="text-sm text-gray-300 mb-2">
+                    <p className="text-xs text-slate-400 mb-3">
                       Help us stay connected! Update your current workplace
                       information to let others know where you're working now.
                     </p>
                     <button
                       onClick={() => setShowProfileModal(true)}
-                      className="text-sm bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg transition-colors font-medium"
+                      className="text-xs bg-indigo-700 hover:bg-indigo-600 text-slate-100 px-3 py-2 rounded-md transition-colors font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
                     >
                       Update Workplace
                     </button>
@@ -462,7 +467,6 @@ export default function AlumniDashboard() {
 
           {activeSection === "submissions" && (
             <div>
-              <h1 className="text-2xl font-bold mb-6">My Submissions</h1>
               <MySubmissions role={"ALUMNI"} showTasks={false} />
             </div>
           )}
@@ -506,6 +510,6 @@ export default function AlumniDashboard() {
 
       <ToastContainer toasts={toast.toasts} removeToast={toast.removeToast} />
       <Footer />
-    </>
+    </DashboardModalThemeProvider>
   );
 }
