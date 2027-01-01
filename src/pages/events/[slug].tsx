@@ -109,7 +109,7 @@ const EventDetail: React.FC<EventProps> = ({ event }) => {
         jsonLd={jsonLd}
       />
       <NavBar />
-      <div className="bg-black min-h-screen py-8">
+      <div className="bg-slate-950 min-h-screen py-8">
         {/* Content Section */}
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-black rounded-2xl shadow-2xl border border-gray-700 overflow-hidden">

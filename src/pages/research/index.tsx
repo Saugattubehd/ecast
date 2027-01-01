@@ -14,7 +14,7 @@ const ResearchList: React.FC<ResearchListProps> = ({ research }) => {
   return (
     <>
       <Navbar />
-      <div className="flex justify-center bg-black w-full min-h-screen">
+      <div className="flex justify-center bg-slate-950 w-full min-h-screen">
         <div className="container max-w-7xl px-4 lg:px-8 py-8">
           <div className="text-center mb-12">
             <h1 className="text-white text-5xl lg:text-6xl font-bold mb-4">
